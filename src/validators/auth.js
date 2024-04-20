@@ -21,6 +21,12 @@ exports.validateSignupRequest = [
     .withMessage('Password must be at least 6 character long')
 ];
 
+exports.validateOTPRequest = [
+    check('otp')
+    .notEmpty()
+    .withMessage('OTP is required'),
+];
+
 exports.isRequestValidated = (req, res, next) => {
     const errors = validationResult(req);
     if(errors.array().length > 0){

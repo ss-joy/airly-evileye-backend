@@ -1,30 +1,73 @@
-const User = require("../models/user");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
+const User = require("../models/user");
+const ErrorResponse = require('../utils/errorResponse');
+require("dotenv").config();
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
-const generateJwtToken = (_id, password) => {
-  return jwt.sign({ _id, password }, JWT_SECRET, {
+const generateJwtToken = (_id, email) => {
+  return jwt.sign({ _id, email }, JWT_SECRET, {
     expiresIn: "1d",
   });
+};
+
+const generateVerificationCode = () => {
+  // return Math.floor(10000 + Math.random() * 89999);
+  return 11111;
+};
+
+const sendOtp = (email, otp) => {
+  const msg = {
+    to: email,
+    from: "admin@therapynotewriter.com",
+    subject: "Verification | Therapy Note Writer",
+    text: `DO NOT SHARE THIS WITH ANYONE. Your Therapy Note OTP is ${otp}`,
+    html: `<div style="font-family: Helvetica,Arial,sans-serif;min-width:1000px;overflow:auto;line-height:2">
+    <div style="margin:50px auto;width:70%;padding:20px 0">
+      <div style="border-bottom:1px solid #eee">
+        <a href="" style="font-size:1.4em;color: #3052B5;text-decoration:none;font-weight:600">Therapy Note Writer</a>
+      </div>
+      <p style="font-size:1.1em">Hi,</p>
+      <p>Thank you for choosing Your us. Use the following OTP to complete your Sign Up procedures. DO NOT SHARE THIS WITH ANYONE.</p>
+      <h2 style="background: #3052B5;margin: 0 auto;width: max-content;padding: 0 10px;color: #fff;border-radius: 4px;">${otp}</h2>
+      <p style="font-size:0.9em;">Regards,<br />Therapy Note Writer</p>
+      <hr style="border:none;border-top:1px solid #eee" />
+      <div style="float:right;padding:8px 0;color:#aaa;font-size:0.8em;line-height:1;font-weight:300">
+        <p>Therapy Note Writer</p>
+        <p>1600 Amphitheatre Parkway</p>
+        <p>California</p>
+      </div>
+    </div>
+  </div>`,
+  };
+  // sgMail
+  //   .send(msg)
+  //   .then(() => {
+  //     console.log("Email sent", `DO NOT SHARE THIS WITH ANYONE. Your Therapy Note OTP is ${otp}`);
+  //   })
+  //   .catch((error) => {
+  //     console.error(error);
+  //   });
+
+  console.log("Email sent", `DO NOT SHARE THIS WITH ANYONE. Your Therapy Note OTP is ${otp}, Email: ${email}`);
 };
 
 exports.login = async (req, res) => {
   try {
     const user = await User.findOne({ email: req.body.email }).exec();
     if (!user) {
-      return res.status(400).json({ error: "User not exist!" });
+      return res.status(400).json({ error: "User not found" });
     }
 
-    const isPassword = await user.authenticate(req.body.password);
-    if (!isPassword || user.role !== "user") {
-      return res.status(400).json({ error: "Incorrect Password!" });
+    const isPasswordValid = await user.authenticate(req.body.password);
+    if (!isPasswordValid) {
+      return res.status(400).json({ error: "Incorrect password" });
     }
 
-    const token = generateJwtToken(user._id, user.password);
+    const token = generateJwtToken(user._id, user.email);
     const { _id, name, email } = user;
-    res.status(200).json({
+    return res.status(200).json({
       token,
       user: { _id, name, email },
     });
@@ -36,27 +79,90 @@ exports.login = async (req, res) => {
 exports.signup = async (req, res) => {
   try {
     const existingUser = await User.findOne({ email: req.body.email }).exec();
-    console.log("existingUser", existingUser);
     if (existingUser) {
       return res.status(400).json({ error: "User already registered" });
     }
 
+    let otp = generateVerificationCode();
+    
+    const currentTime = new Date();
+    const tokenExpiration = 125;
+    let otpExpire = currentTime.setSeconds(
+      currentTime.getSeconds() + tokenExpiration
+    );
+
     const { name, email, password } = req.body;
     const hash_password = await bcrypt.hash(password, 10);
-    const user = new User({
+    const userData = new User({
       name,
       email,
       hash_password,
+      otp,
+      otpExpire,
     });
-    console.log(user);
-    await user.save();
-    const token = generateJwtToken(user._id, user.hash_password);
-    const { _id } = user;
-    return res.status(201).json({
-      token,
-      user: { _id, name, email },
-    });
+
+    const user = await userData.save();
+
+    if (user) {
+      sendOtp(email, otp);
+      res.status(201).json({ success: true, message: "Success" });
+    }
   } catch (error) {
-    return res.status(400).json({error: error.message });
+    return res.status(400).json({ error: error.message });
   }
+};
+
+exports.verifyOTP = async (req, res, next) => {
+  const { email, otp } = req.body;
+
+  if (!email || !otp) {
+    return next(new ErrorResponse("Please provide an OTP", 400));
+  }
+
+  try {
+    const user = await User.findOne({ email: req.body.email }).select("+otp");
+    if (!user) {
+      return next(new ErrorResponse("Invalid credentials", 401));
+    }
+
+    const isMatch = user.otp === req.body.otp;
+    if (!isMatch) {
+      return next(new ErrorResponse("Invalid OTP", 401));
+    }
+
+    await User.findByIdAndUpdate(user._id, { otpVerified: true });
+
+    const token = generateJwtToken(user._id, user.email);
+    const { _id, name, email, otpVerified } = user;
+
+    return res.status(200).json({
+      token,
+      success: true,
+      user: { _id, name, email, otpVerified },
+    });
+  } catch (err) {
+    console.error("Error during OTP verification:", err);
+    next(err);
+  }
+};
+
+
+exports.updateUser = async (req, res) => {
+  try {
+    const existingUser = await User.findOne({ email: req.body.email }).exec();
+    if (!existingUser) {
+      return res.status(400).json({ error: "User not exist" });
+    }
+
+    const { name } = req.body;
+    await User.findOneAndUpdate({ name: name });
+    res.status(201).json({ success: true });
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
+  }
+};
+
+exports.logout = (req, res) => {
+  res.clearCookie("refreshToken");
+  return res.status(200).json({ success: true, message: "Logged out" });
 };

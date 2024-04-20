@@ -21,19 +21,45 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    contactNumber: { type: String },
+    phone: {
+      type: String,
+    },
+    otp: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    otpExpire: {
+      type: Date,
+      default: null,
+    },
+    otpVerified: {
+      type: Boolean,
+      default: false,
+    },
+    otpEmailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    resetToken: {
+      type: String,
+      default: null,
+    },
+    resetTokenExpiryDate: {
+      type: String,
+      default: null,
+    },
   },
   { timestamps: true }
 );
-
-userSchema.virtual("fullName").get(function () {
-  return `${this.name}`;
-});
 
 userSchema.methods = {
   authenticate: async function (password) {
     return await bcrypt.compare(password, this.hash_password);
   },
+  matchPasswords: async function (password) {
+    return await bcrypt.compare(password, this.password);
+  },
 };
 
-module.exports = mongoose.model("user", userSchema);
+module.exports = mongoose.model("User", userSchema);
