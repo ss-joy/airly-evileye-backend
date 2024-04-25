@@ -95,7 +95,7 @@ exports.signup = async (req, res) => {
       currentTime.getSeconds() + otpExpiration
     );
 
-    const { name, email, password, confirmPassword } = req.body;
+    const { _id, name, email, password, confirmPassword } = req.body;
 
     if (password !== confirmPassword) {
       return res.status(400).json({ error: "Passwords do not match" });
@@ -103,6 +103,7 @@ exports.signup = async (req, res) => {
 
     const hash_password = await bcrypt.hash(password, 10);
     const userData = new User({
+      _id,
       name,
       email,
       hash_password,
@@ -173,8 +174,9 @@ exports.updateUser = async (req, res) => {
     }
 
     const { name, email } = req.body;
+    const _id = existingUser._id;
     await User.findOneAndUpdate({ name: name });
-    res.status(201).json({ success: true, user: { name, email } });
+    res.status(201).json({ success: true, user: { _id, name, email } });
   } catch (error) {
     return res.status(400).json({ error: error.message });
   }
