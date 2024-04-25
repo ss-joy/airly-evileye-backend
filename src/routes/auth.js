@@ -1,5 +1,5 @@
 const express = require("express");
-const { login, signup, verifyOTP } = require("../controllers/auth");
+const { login, signup, verifyOTP, logout, updateUser } = require("../controllers/auth");
 const {
   updatePassword,
   resetPassword,
@@ -13,12 +13,20 @@ const {
   isRequestValidated,
   validateLoginRequest,
   validateOTPRequest,
+  validateUpdateUserRequest,
+  validateEmailChangeRequest,
 } = require("../validators/auth");
+const { changeEmail, verifyEmailOTP } = require("../controllers/emailChange");
 const router = express.Router();
 
 router.post("/login", validateLoginRequest, isRequestValidated, login);
 router.post("/signup", validateSignupRequest, isRequestValidated, signup);
+router.post("/updateUser", validateUpdateUserRequest, isRequestValidated, updateUser);
+router.post("/logout", logout);
 router.post("/verify", validateOTPRequest, verifyOTP);
+
+router.post("/changeEmail", validateEmailChangeRequest, changeEmail);
+router.post("/verifyEmailOTP", validateOTPRequest, verifyEmailOTP);
 
 router.post("/updatePassword", validateOTPRequest, updatePassword);
 router.post("/resetPassword", validateOTPRequest, resetPassword);

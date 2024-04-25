@@ -1,7 +1,7 @@
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const User = require("../models/user");
-const ErrorResponse = require('../utils/errorResponse');
+const ErrorResponse = require("../utils/errorResponse");
 require("dotenv").config();
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -50,7 +50,10 @@ const sendOtp = (email, otp) => {
   //     console.error(error);
   //   });
 
-  console.log("Email sent", `DO NOT SHARE THIS WITH ANYONE. Your Therapy Note OTP is ${otp}, Email: ${email}`);
+  console.log(
+    "Email sent",
+    `DO NOT SHARE THIS WITH ANYONE. Your Therapy Note OTP is ${otp}, Email: ${email}`
+  );
 };
 
 exports.login = async (req, res) => {
@@ -76,6 +79,8 @@ exports.login = async (req, res) => {
   }
 };
 
+const otpExpiration = 125;
+
 exports.signup = async (req, res) => {
   try {
     const existingUser = await User.findOne({ email: req.body.email }).exec();
@@ -84,14 +89,18 @@ exports.signup = async (req, res) => {
     }
 
     let otp = generateVerificationCode();
-    
+
     const currentTime = new Date();
-    const tokenExpiration = 125;
     let otpExpire = currentTime.setSeconds(
-      currentTime.getSeconds() + tokenExpiration
+      currentTime.getSeconds() + otpExpiration
     );
 
-    const { name, email, password } = req.body;
+    const { name, email, password, confirmPassword } = req.body;
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ error: "Passwords do not match" });
+    }
+
     const hash_password = await bcrypt.hash(password, 10);
     const userData = new User({
       name,
@@ -105,7 +114,7 @@ exports.signup = async (req, res) => {
 
     if (user) {
       sendOtp(email, otp);
-      res.status(201).json({ success: true, message: "Success" });
+      res.status(201).json({ signupRequest: true, message: "Success", user: { name, email }});
     }
   } catch (error) {
     return res.status(400).json({ error: error.message });
@@ -120,32 +129,41 @@ exports.verifyOTP = async (req, res, next) => {
   }
 
   try {
-    const user = await User.findOne({ email: req.body.email }).select("+otp");
+    const user = await User.findOne({ email: req.body.email }).select(
+      "+otp otpExpire name email"
+    );
     if (!user) {
       return next(new ErrorResponse("Invalid credentials", 401));
     }
 
-    const isMatch = user.otp === req.body.otp;
-    if (!isMatch) {
-      return next(new ErrorResponse("Invalid OTP", 401));
+    const otpExpired =
+      new Date() - new Date(user.otpExpire) > otpExpiration * 1000;
+
+    if (otpExpired) {
+      await User.findByIdAndDelete(user._id);
+      return res.status(400).json({ error: "OTP verification expired" });
+    } else {
+      const isMatch = user.otp === req.body.otp;
+      if (!isMatch) {
+        return next(new ErrorResponse("Invalid OTP", 401));
+      }
+
+      await User.findByIdAndUpdate(user._id, { otpVerified: true });
+
+      const token = generateJwtToken(user._id, user.email);
+      const { _id, name, email } = user;
+
+      return res.status(200).json({
+        token,
+        success: true,
+        user: { _id, name, email },
+      });
     }
-
-    await User.findByIdAndUpdate(user._id, { otpVerified: true });
-
-    const token = generateJwtToken(user._id, user.email);
-    const { _id, name, email, otpVerified } = user;
-
-    return res.status(200).json({
-      token,
-      success: true,
-      user: { _id, name, email, otpVerified },
-    });
   } catch (err) {
     console.error("Error during OTP verification:", err);
     next(err);
   }
 };
-
 
 exports.updateUser = async (req, res) => {
   try {
@@ -154,15 +172,15 @@ exports.updateUser = async (req, res) => {
       return res.status(400).json({ error: "User not exist" });
     }
 
-    const { name } = req.body;
+    const { name, email } = req.body;
     await User.findOneAndUpdate({ name: name });
-    res.status(201).json({ success: true });
+    res.status(201).json({ success: true, user: { name, email } });
   } catch (error) {
     return res.status(400).json({ error: error.message });
   }
 };
 
-exports.logout = (req, res) => {
+exports.logout = (req, res) => {  
   res.clearCookie("refreshToken");
   return res.status(200).json({ success: true, message: "Logged out" });
 };

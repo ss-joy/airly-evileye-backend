@@ -21,10 +21,22 @@ exports.validateSignupRequest = [
     .withMessage('Password must be at least 6 character long')
 ];
 
+exports.validateUpdateUserRequest = [
+    check('name')
+    .notEmpty()
+    .withMessage('Name is required'),
+];
+
 exports.validateOTPRequest = [
     check('otp')
     .notEmpty()
     .withMessage('OTP is required'),
+];
+
+exports.validateEmailChangeRequest = [
+    check('email')
+    .notEmpty()
+    .withMessage('Email is required'),
 ];
 
 exports.isRequestValidated = (req, res, next) => {
