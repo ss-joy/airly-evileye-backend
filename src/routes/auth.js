@@ -15,8 +15,10 @@ const {
   validateOTPRequest,
   validateUpdateUserRequest,
   validateEmailChangeRequest,
+  validateContactRequest,
 } = require("../validators/auth");
 const { changeEmail, verifyEmailOTP } = require("../controllers/emailChange");
+const { contact } = require("../controllers/contact");
 const router = express.Router();
 
 router.post("/login", validateLoginRequest, isRequestValidated, login);
@@ -36,5 +38,7 @@ router.post("/resetPasswordFromLink", resetPasswordFromLink);
 router.post("/prayer", isRequestValidated, prayer);
 
 router.get("/history", getHistory);
+
+router.post("/contact", validateContactRequest, contact);
 
 module.exports = router;

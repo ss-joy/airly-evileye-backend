@@ -39,6 +39,18 @@ exports.validateEmailChangeRequest = [
     .withMessage('Email is required'),
 ];
 
+exports.validateContactRequest = [
+    check('name')
+    .notEmpty()
+    .withMessage('Name is required'),
+    check('email')
+    .isEmail()
+    .withMessage('Valid Email is required'),
+    check('message')
+    .notEmpty()
+    .withMessage('Message is required'),
+];
+
 exports.isRequestValidated = (req, res, next) => {
     const errors = validationResult(req);
     if(errors.array().length > 0){

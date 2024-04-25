@@ -8,13 +8,12 @@ exports.contact = async (req, res, next) => {
     email,
     phone,
     message,
-    createdBy: req.user._id,
   });
 
   try {
     const msg = {
-      to: "admin@therapynotewriter.com", // Change to your recipient
-      from: "admin@therapynotewriter.com", // Change to your verified sender
+      to: "admin@therapynotewriter.com",
+      from: "admin@therapynotewriter.com",
       subject: "Contact Form",
 
       html: `<div style="font-family: Helvetica,Arial,sans-serif;min-width:1000px;overflow:auto;line-height:2">
@@ -35,21 +34,18 @@ exports.contact = async (req, res, next) => {
                 </div>
               </div>`,
     };
-    sgMail
-      .send(msg)
-      .then(() => {
-        console.log("Email sent");
-      })
-      .catch((error) => {
-        console.error(error);
-      });
+    // sgMail
+    //   .send(msg)
+    //   .then(() => {
+    //     console.log("Email sent");
+    //   })
+    //   .catch((error) => {
+    //     console.error(error);
+    //   });
 
-    await contact.save((error, contact) => {
-      if (error) return res.status(400).json({ error });
-      if (contact) {
-        res.status(201).json({ contact, success: true, message: "Success" });
-      }
-    });
+    const savedContact = await contact.save();
+
+    res.status(200).json({ contact: savedContact, success: true, message: "Contact sent successfully" });
   } catch (err) {
     next(err);
   }
