@@ -37,7 +37,7 @@ router.post("/resetPasswordFromLink", resetPasswordFromLink);
 
 router.post("/prayer", isRequestValidated, prayer);
 
-router.get("/history", getHistory);
+router.post("/history", getHistory);
 
 router.post("/contact", validateContactRequest, contact);
 
