@@ -7,7 +7,7 @@ const mongoose = require("mongoose");
 
 const authRoutes = require("./routes/auth");
 
-const PORT = process.env.PORT || 6000;
+const PORT = process.env.PORT || 5000;
 
 env.config();
 
