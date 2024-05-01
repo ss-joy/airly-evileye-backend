@@ -1,12 +1,22 @@
 const express = require("express");
-const { login, signup, verifyOTP, logout, updateUser } = require("../controllers/auth");
+const {
+  login,
+  signup,
+  verifyOTP,
+  logout,
+  updateUser,
+} = require("../controllers/auth");
 const {
   updatePassword,
   resetPassword,
   generateResetPasswordLink,
   resetPasswordFromLink,
 } = require("../controllers/password");
-const { prayer } = require("../controllers/prayer");
+const {
+  prayer,
+  paymentCheckout,
+  validateCoupon,
+} = require("../controllers/prayer");
 const { getHistory } = require("../controllers/history");
 const {
   validateSignupRequest,
@@ -23,7 +33,12 @@ const router = express.Router();
 
 router.post("/login", validateLoginRequest, isRequestValidated, login);
 router.post("/signup", validateSignupRequest, isRequestValidated, signup);
-router.post("/updateUser", validateUpdateUserRequest, isRequestValidated, updateUser);
+router.post(
+  "/updateUser",
+  validateUpdateUserRequest,
+  isRequestValidated,
+  updateUser
+);
 router.post("/logout", logout);
 router.post("/verify", validateOTPRequest, verifyOTP);
 
@@ -35,10 +50,13 @@ router.post("/resetPassword", validateOTPRequest, resetPassword);
 router.post("/generateResetPasswordLink", generateResetPasswordLink);
 router.post("/resetPasswordFromLink", resetPasswordFromLink);
 
-router.post("/prayer", isRequestValidated, prayer);
-
 router.post("/history", getHistory);
 
 router.post("/contact", validateContactRequest, contact);
+
+router.post("/prayer", isRequestValidated, prayer);
+
+router.post("/validateCoupon", validateCoupon);
+router.post("/paymentCheckout", paymentCheckout);
 
 module.exports = router;
