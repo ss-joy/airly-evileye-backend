@@ -17,13 +17,13 @@ const sendPrayerInfoToPhone = (phone) => {
 
 exports.prayer = async (req, res, next) => {
   try {
-    const { name, email, phone, price, createdBy } = req.body;
+    const { name, email, phone, discountedPrice, createdBy } = req.body;
 
     const prayerData = new Prayer({
       name,
       email,
       phone,
-      price,
+      price: discountedPrice,
       createdBy,
     });
 
@@ -53,7 +53,6 @@ exports.validateCoupon = async (req, res) => {
 
   try {
     const coupon = await stripe.coupons.retrieve(couponCode);
-
     const discountPercentage = coupon.percent_off || 0;
 
     res.json({
@@ -62,8 +61,9 @@ exports.validateCoupon = async (req, res) => {
       discountPercentage: discountPercentage,
     });
   } catch (error) {
-    console.error("Error validating coupon:", error);
-    res.json({ valid: false, error: error.message });
+    res.json({
+      valid: false,
+    });
   }
 };
 
@@ -86,10 +86,10 @@ exports.paymentCheckout = async (req, res) => {
         },
       ],
       mode: "payment",
-      // success_url: `${BASE_URL}/settings?success=true&session_id={CHECKOUT_SESSION_ID}`,
-      // cancel_url: `${BASE_URL}/settings?canceled=true`,
-      success_url: `${BASE_URL}`,
-      cancel_url: `${BASE_URL}`,
+      success_url: `${BASE_URL}/prayer?success=true&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${BASE_URL}/prayer?canceled=true`,
+      // success_url: `${BASE_URL}`,
+      // cancel_url: `${BASE_URL}`,
     };
 
     if (couponCode) {
