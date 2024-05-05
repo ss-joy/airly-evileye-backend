@@ -100,6 +100,8 @@ exports.paymentCheckout = async (req, res) => {
 
     const finalAmount = session.amount_total;
 
+    console.log(session.status, session.id)
+
     res.json({
       success: true,
       sessionId: session.id,

@@ -83,9 +83,31 @@ const otpExpiration = 125;
 
 exports.signup = async (req, res) => {
   try {
-    const existingUser = await User.findOne({ email: req.body.email }).exec();
+    const { _id, name, email, password, confirmPassword } = req.body;
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ error: "Passwords do not match" });
+    }
+
+    const existingUser = await User.findOne({ email: req.body.email }).select(
+      "email otpExpire"
+    );
     if (existingUser) {
-      return res.status(400).json({ error: "User already registered" });
+      const otpExpired =
+        new Date() - new Date(existingUser.otpExpire) > otpExpiration * 1000;
+
+      if (otpExpired) {
+        await User.findByIdAndDelete(existingUser._id);
+        return res.status(410).json({
+          otp_open: false,
+          error: "OTP verification expired",
+        });
+      }
+      return res.status(202).json({
+        error: "User already registered, Input OTP",
+        otp_open: true,
+        otpEmail: req.body.email,
+      });
     }
 
     let otp = generateVerificationCode();
@@ -94,12 +116,6 @@ exports.signup = async (req, res) => {
     let otpExpire = currentTime.setSeconds(
       currentTime.getSeconds() + otpExpiration
     );
-
-    const { _id, name, email, password, confirmPassword } = req.body;
-
-    if (password !== confirmPassword) {
-      return res.status(400).json({ error: "Passwords do not match" });
-    }
 
     const hash_password = await bcrypt.hash(password, 10);
     const userData = new User({
@@ -115,7 +131,12 @@ exports.signup = async (req, res) => {
 
     if (user) {
       sendOtp(email, otp);
-      res.status(201).json({ signupRequest: true, message: "Success", user: { name, email }});
+      res.status(201).json({
+        signupRequest: true,
+        message: "Success",
+        user: { name, email },
+        otp_Check: true,
+      });
     }
   } catch (error) {
     return res.status(400).json({ error: error.message });
@@ -182,7 +203,7 @@ exports.updateUser = async (req, res) => {
   }
 };
 
-exports.logout = (req, res) => {  
+exports.logout = (req, res) => {
   res.clearCookie("refreshToken");
   return res.status(200).json({ success: true, message: "Logged out" });
 };
