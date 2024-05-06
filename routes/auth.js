@@ -5,6 +5,7 @@ const {
   verifyOTP,
   logout,
   updateUser,
+  otpResend,
 } = require("../controllers/auth");
 const {
   updatePassword,
@@ -41,6 +42,7 @@ router.post(
 );
 router.post("/logout", logout);
 router.post("/verify", validateOTPRequest, verifyOTP);
+router.post("/otpResend", otpResend);
 
 router.post("/changeEmail", validateEmailChangeRequest, changeEmail);
 router.post("/verifyEmailOTP", validateOTPRequest, verifyEmailOTP);
