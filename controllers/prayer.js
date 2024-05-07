@@ -17,7 +17,7 @@ const sendPrayerInfoToPhone = (phone) => {
 
 exports.prayer = async (req, res, next) => {
   try {
-    const { name, email, phone, discountedPrice, createdBy } = req.body;
+    const { name, email, phone, discountedPrice, createdBy, guest } = req.body;
 
     const prayerData = new Prayer({
       name,
@@ -25,6 +25,7 @@ exports.prayer = async (req, res, next) => {
       phone,
       price: discountedPrice,
       createdBy,
+      guest,
     });
 
     const prayer = await prayerData.save();
@@ -100,7 +101,7 @@ exports.paymentCheckout = async (req, res) => {
 
     const finalAmount = session.amount_total;
 
-    console.log(session.status, session.id)
+    console.log(session.status, session.id);
 
     res.json({
       success: true,
