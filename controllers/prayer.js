@@ -1,4 +1,5 @@
 const Prayer = require("../models/prayer");
+const User = require("../models/user");
 require("dotenv").config();
 
 const stripe = require("stripe")(
@@ -69,7 +70,7 @@ exports.validateCoupon = async (req, res) => {
 };
 
 exports.paymentCheckout = async (req, res) => {
-  const { name, price, couponCode } = req.body;
+  const { name, price, couponCode, createdBy } = req.body;
 
   try {
     let sessionParams = {
@@ -87,10 +88,8 @@ exports.paymentCheckout = async (req, res) => {
         },
       ],
       mode: "payment",
-      success_url: `${BASE_URL}/prayer?success=true&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${BASE_URL}/prayer?canceled=true`,
-      // success_url: `${BASE_URL}`,
-      // cancel_url: `${BASE_URL}`,
+      success_url: `${BASE_URL}/?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${BASE_URL}/?payment=canceled`,
     };
 
     if (couponCode) {
@@ -101,13 +100,51 @@ exports.paymentCheckout = async (req, res) => {
 
     const finalAmount = session.amount_total;
 
-    console.log(session.status, session.id);
+    if (createdBy) {
+      const user = await User.findById(createdBy);
+      if (user) {
+        user.checkoutSessionID = session.id;
+        await user.save();
+      }
+    }
 
     res.json({
       success: true,
       sessionId: session.id,
       finalAmount: finalAmount,
     });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.verifyCheckoutSession = async (req, res) => {
+  const { sessionId, userId } = req.body;
+
+  try {
+    const user = await User.findById(userId);
+    if (!user) {
+      return res
+        .status(404)
+        .json({ paymentStatus: false, message: "User not found." });
+    }
+    if (user.checkoutSessionID !== sessionId) {
+      return res.status(400).json({
+        paymentStatus: false,
+        message: "Session ID does not match the user's session.",
+      });
+    }
+
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+    if (session && session.payment_status === "paid") {
+      return res.status(200).json({ paymentStatus: true, message: "Session is valid." });
+    } else {
+      return res.status(400).json({
+        paymentStatus: false,
+        message: "Invalid session ID or payment not successful.",
+      });
+    }
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

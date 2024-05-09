@@ -17,6 +17,7 @@ const {
   prayer,
   paymentCheckout,
   validateCoupon,
+  verifyCheckoutSession,
 } = require("../controllers/prayer");
 const { getHistory } = require("../controllers/history");
 const {
@@ -60,5 +61,6 @@ router.post("/prayer", isRequestValidated, prayer);
 
 router.post("/validateCoupon", validateCoupon);
 router.post("/paymentCheckout", paymentCheckout);
+router.post("/verifyCheckoutSession", verifyCheckoutSession);
 
 module.exports = router;
