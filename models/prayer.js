@@ -32,6 +32,18 @@ const prayerSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    checkoutSessionID: {
+      type: String,
+      default: null,
+    },
+    paymentDone: {
+      type: Boolean,
+      default: false,
+    },
+    prayerDone: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

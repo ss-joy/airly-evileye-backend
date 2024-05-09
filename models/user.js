@@ -49,10 +49,6 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
-    checkoutSessionID: {
-      type: String,
-      default: null,
-    },
   },
   { timestamps: true }
 );

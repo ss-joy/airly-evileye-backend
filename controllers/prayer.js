@@ -1,5 +1,4 @@
 const Prayer = require("../models/prayer");
-const User = require("../models/user");
 require("dotenv").config();
 
 const stripe = require("stripe")(
@@ -31,6 +30,13 @@ exports.prayer = async (req, res, next) => {
 
     const prayer = await prayerData.save();
 
+    const { _id } = prayer;
+
+    const returnPrayerData = {
+      ...prayerData,
+      prayerId: _id,
+    };
+
     if (prayer) {
       if (email && phone) {
         sendPrayerInfoToEmail(email);
@@ -43,7 +49,7 @@ exports.prayer = async (req, res, next) => {
 
       res
         .status(201)
-        .json({ prayer: prayerData, success: true, message: "Success" });
+        .json({ prayer: returnPrayerData, success: true, message: "Success" });
     }
   } catch (error) {
     return res.status(400).json({ error: error.message });
@@ -70,8 +76,7 @@ exports.validateCoupon = async (req, res) => {
 };
 
 exports.paymentCheckout = async (req, res) => {
-  const { name, price, couponCode, createdBy } = req.body;
-
+  const { prayerId, name, price, couponCode } = req.body;
   try {
     let sessionParams = {
       payment_method_types: ["card"],
@@ -88,8 +93,8 @@ exports.paymentCheckout = async (req, res) => {
         },
       ],
       mode: "payment",
-      success_url: `${BASE_URL}/?payment=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${BASE_URL}/?payment=canceled`,
+      success_url: `${BASE_URL}/?payment=success&session_id={CHECKOUT_SESSION_ID}&prayer_id=${prayerId}`,
+      cancel_url: `${BASE_URL}/?payment=canceled&prayer_id=${prayerId}`,
     };
 
     if (couponCode) {
@@ -100,11 +105,12 @@ exports.paymentCheckout = async (req, res) => {
 
     const finalAmount = session.amount_total;
 
-    if (createdBy) {
-      const user = await User.findById(createdBy);
-      if (user) {
-        user.checkoutSessionID = session.id;
-        await user.save();
+    if (prayerId) {
+      const prayer = await Prayer.findById(prayerId);
+      if (prayer) {
+        prayer.checkoutSessionID = session.id;
+        // prayer.paymentDone = done;
+        await prayer.save();
       }
     }
 
@@ -119,26 +125,42 @@ exports.paymentCheckout = async (req, res) => {
 };
 
 exports.verifyCheckoutSession = async (req, res) => {
-  const { sessionId, userId } = req.body;
+  const { sessionId, prayerId } = req.body;
 
   try {
-    const user = await User.findById(userId);
-    if (!user) {
+    const prayer = await Prayer.findById(prayerId);
+    if (!prayer) {
       return res
         .status(404)
-        .json({ paymentStatus: false, message: "User not found." });
+        .json({ paymentStatus: false, message: "Prayer not found." });
     }
-    if (user.checkoutSessionID !== sessionId) {
+    if (prayer.checkoutSessionID !== sessionId) {
       return res.status(400).json({
         paymentStatus: false,
+        prayerDone: false,
         message: "Session ID does not match the user's session.",
+      });
+    }
+
+    prayer.paymentDone = true;
+    await prayer.save();
+
+    if (prayer.paymentDone && prayer.prayerDone) {
+      return res.status(202).json({
+        paymentStatus: false,
+        prayerDone: prayer.prayerDone,
+        message: "Prayer is already done",
       });
     }
 
     const session = await stripe.checkout.sessions.retrieve(sessionId);
 
     if (session && session.payment_status === "paid") {
-      return res.status(200).json({ paymentStatus: true, message: "Session is valid." });
+      return res.status(200).json({
+        paymentStatus: true,
+        prayerDone: false,
+        message: "Session is valid.",
+      });
     } else {
       return res.status(400).json({
         paymentStatus: false,
@@ -147,5 +169,25 @@ exports.verifyCheckoutSession = async (req, res) => {
     }
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.recitePrayer = async (req, res) => {
+  const { prayerId } = req.body;
+
+  try {
+    const prayer = await Prayer.findById(prayerId);
+    if (!prayer) {
+      return res.status(404).json({ message: "Prayer not found." });
+    }
+
+    prayer.prayerDone = true;
+    await prayer.save();
+
+    return res
+      .status(200)
+      .json({ prayerDone: true, message: "Session is valid." });
+  } catch (err) {
+    res.status(500).json({ prayerDone: false, message: err.message });
   }
 };
