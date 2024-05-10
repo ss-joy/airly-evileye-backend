@@ -19,14 +19,26 @@ exports.prayer = async (req, res, next) => {
   try {
     const { name, email, phone, discountedPrice, createdBy, guest } = req.body;
 
-    const prayerData = new Prayer({
-      name,
-      email,
-      phone,
-      price: discountedPrice,
-      createdBy,
-      guest,
-    });
+    let prayerData;
+
+    if (guest) {
+      prayerData = new Prayer({
+        name,
+        email,
+        phone,
+        price: discountedPrice,
+        guest,
+      });
+    } else {
+      prayerData = new Prayer({
+        name,
+        email,
+        phone,
+        price: discountedPrice,
+        createdBy,
+        guest,
+      });
+    }
 
     const prayer = await prayerData.save();
 
@@ -184,10 +196,11 @@ exports.recitePrayer = async (req, res) => {
     prayer.prayerDone = true;
     await prayer.save();
 
-    return res
-      .status(200)
-      .json({ prayerDone: true, message: "Session is valid." });
+    return res.status(200).json({
+      prayerStart: true,
+      message: "Session is valid.",
+    });
   } catch (err) {
-    res.status(500).json({ prayerDone: false, message: err.message });
+    res.status(500).json({ prayerStart: false, message: err.message });
   }
 };
