@@ -29,6 +29,7 @@ const {
   validateUpdateUserRequest,
   validateEmailChangeRequest,
   validateContactRequest,
+  validatepasswordRequest,
 } = require("../validators/auth");
 const { changeEmail, verifyEmailOTP } = require("../controllers/emailChange");
 const { contact } = require("../controllers/contact");
@@ -49,7 +50,7 @@ router.post("/otpResend", otpResend);
 router.post("/changeEmail", validateEmailChangeRequest, changeEmail);
 router.post("/verifyEmailOTP", validateOTPRequest, verifyEmailOTP);
 
-router.post("/updatePassword", validateOTPRequest, updatePassword);
+router.post("/updatePassword", validatepasswordRequest, updatePassword);
 router.post("/resetPassword", validateOTPRequest, resetPassword);
 router.post("/generateResetPasswordLink", generateResetPasswordLink);
 router.post("/resetPasswordFromLink", resetPasswordFromLink);

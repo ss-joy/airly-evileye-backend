@@ -39,6 +39,15 @@ exports.validateEmailChangeRequest = [
     .withMessage('Email is required'),
 ];
 
+exports.validatepasswordRequest = [
+    check('newPassword')
+    .isLength({ min: 6 })
+    .withMessage('Password must be at least 6 character long'),
+    check('confirmPassword')
+    .isLength({ min: 6 })
+    .withMessage('Password must be at least 6 character long')
+];
+
 exports.validateContactRequest = [
     check('name')
     .notEmpty()

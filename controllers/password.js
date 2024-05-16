@@ -54,11 +54,11 @@ exports.updatePassword = async (req, res, next) => {
   try {
     const user = await User.findOne({ email }).select("+password");
     if (!user) {
-      return next(new ErrorResponse("Invalid credentials", 401));
+      return res.status(401).json({ error: "Invalid credentials" });
     }
 
     if (newPassword !== confirmPassword) {
-      return next(new ErrorResponse("Passwords do not match", 400));
+      return res.status(201).json({ error: "Passwords do not match" });
     }
 
     await User.findOneAndUpdate(
