@@ -84,7 +84,13 @@ exports.changeEmail = async (req, res) => {
 
     if (user) {
       sendOtp(newEmail, otp);
-      res.status(200).json({success: true, emailOTPSent: true, message: "OTP Sent to email"});
+      res
+        .status(200)
+        .json({
+          success: true,
+          emailOTPSent: true,
+          message: "OTP Sent to email",
+        });
     }
   } catch (error) {
     return res.status(400).json({ error: error.message });
@@ -95,25 +101,25 @@ exports.verifyEmailOTP = async (req, res, next) => {
   const { email, newEmail, otp } = req.body;
 
   if (!email || !newEmail || !otp) {
-    return next(new ErrorResponse("Please provide an OTP", 400));
+    return res.status(201).json({ error: "Please provide an OTP" });
   }
 
   try {
     const user = await User.findOne({ email: req.body.email }).select("+otp");
     if (!user) {
-      return next(new ErrorResponse("Invalid credentials", 401));
+      return res.status(201).json({ error: "Invalid credentials" });
     }
 
     const isMatch = user.otp === req.body.otp;
     if (!isMatch) {
-      return next(new ErrorResponse("Invalid OTP", 401));
+      return res.status(201).json({ error: "Invalid OTP" });
     }
 
     const otpExpired =
       new Date() - new Date(user.otpExpire) > tokenExpiration * 1000;
 
     if (otpExpired) {
-      return next(new ErrorResponse("OTP Expired", 401));
+      return res.status(201).json({ error: "OTP Expired" });
     } else {
       const updateUser = await User.findByIdAndUpdate(user._id, {
         otpEmailVerified: true,
@@ -128,7 +134,7 @@ exports.verifyEmailOTP = async (req, res, next) => {
           token,
           success: true,
           message: "Email change sucessfully",
-          user: { _id, name, email:newEmail },
+          user: { _id, name, email: newEmail },
         });
       } else {
         return res.status(400).json({ error: error.message });
