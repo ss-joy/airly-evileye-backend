@@ -115,7 +115,9 @@ exports.generateResetPasswordLink = async (req, res, next) => {
   const resetToken = 22222;
   const resetTokenExpiryDate = new Date();
   resetTokenExpiryDate.setHours(resetTokenExpiryDate.getHours() + 24);
-  const resetLink = `${process.env.BASE_URL}/reset/pass?series=${resetToken}&&identity=${email}`;
+  const resetLink = `${process.env.BASE_URL}/?pass_series_token=${resetToken}&identity=${email}`;
+
+  //https://localhost:3000/?pass_series_token=22222&identity=xxx@gmail.com
 
   try {
     await User.findOneAndUpdate(
@@ -138,9 +140,9 @@ exports.resetPasswordFromLink = async (req, res, next) => {
   let { email, resetToken, newPassword, confirmPassword } = req.body;
 
   if (!email || !resetToken || !newPassword || !confirmPassword) {
-    return next(
-      new ErrorResponse("Please provide valid email and/or password", 400)
-    );
+    return res.status(201).json({
+      error: "Please provide valid credentials.",
+    });
   }
 
   const newPasswordHashed = await bcrypt.hash(newPassword, 10);
@@ -148,31 +150,37 @@ exports.resetPasswordFromLink = async (req, res, next) => {
   try {
     const user = await User.findOne({ email });
     if (!user) {
-      return next(new ErrorResponse("Invalid credentials", 401));
+      return res.status(400).json({
+        error: "Invalid credentials.",
+      });
     }
 
     if (newPassword !== confirmPassword) {
-      return next(new ErrorResponse("Passwords do not match", 400));
+      return res.status(201).json({
+        error: "Passwords do not match.",
+      });
     }
 
     const currentDate = new Date();
 
     if (user.resetTokenExpiryDate < currentDate) {
-      return next(new ErrorResponse("Reset link expired", 400));
+      return res.status(201).json({
+        error: "Reset link expired.",
+      });
     }
 
     if (user.resetToken !== resetToken) {
-      return next(new ErrorResponse("Reset link expired. ErrorCode: 003", 400));
+      return res.status(201).json({
+        error: "Reset token expired.",
+      });
     }
 
     await User.findOneAndUpdate(
       { email: email },
       { hash_password: newPasswordHashed }
     );
-    res
-      .status(201)
-      .json({ success: true, message: "Password reset successfully" });
+    res.status(200).json({ message: "Password reset successfully" });
   } catch (err) {
-    next(err);
+    return res.status(400).json({ error: err.message });
   }
 };
