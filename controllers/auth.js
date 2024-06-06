@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const User = require("../models/user");
+const sgMail = require("@sendgrid/mail");
 const ErrorResponse = require("../utils/errorResponse");
 require("dotenv").config();
 
@@ -13,47 +14,51 @@ const generateJwtToken = (_id, email) => {
 };
 
 const generateVerificationCode = () => {
-  // return Math.floor(10000 + Math.random() * 89999);
-  return 11111;
+  return Math.floor(10000 + Math.random() * 89999);
+  // return 11111;
 };
+
+const mailSendFrom = "info@evileyeremedy.com";
+
+sgMail.setApiKey(
+  process.env.SENDGRID_API_KEY ||
+    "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"
+);
 
 const sendOtp = (email, otp) => {
   const msg = {
+    // to: "tir120114@gmail.com",
     to: email,
-    from: "admin@therapynotewriter.com",
-    subject: "Verification | Therapy Note Writer",
-    text: `DO NOT SHARE THIS WITH ANYONE. Your Therapy Note OTP is ${otp}`,
+    from: mailSendFrom,
+    subject: "Verification | Evil Eye Remedy",
+    text: `DO NOT SHARE THIS WITH ANYONE. Your OTP is ${otp}`,
     html: `<div style="font-family: Helvetica,Arial,sans-serif;min-width:1000px;overflow:auto;line-height:2">
     <div style="margin:50px auto;width:70%;padding:20px 0">
       <div style="border-bottom:1px solid #eee">
-        <a href="" style="font-size:1.4em;color: #3052B5;text-decoration:none;font-weight:600">Therapy Note Writer</a>
+        <a href="" style="font-size:1.4em;color: #FFCE70;text-decoration:none;font-weight:600">Evil Eye Remedy</a>
       </div>
-      <p style="font-size:1.1em">Hi,</p>
-      <p>Thank you for choosing Your us. Use the following OTP to complete your Sign Up procedures. DO NOT SHARE THIS WITH ANYONE.</p>
-      <h2 style="background: #3052B5;margin: 0 auto;width: max-content;padding: 0 10px;color: #fff;border-radius: 4px;">${otp}</h2>
-      <p style="font-size:0.9em;">Regards,<br />Therapy Note Writer</p>
+      <p>Use the following OTP to complete your Sign Up procedures.</p>
+      <p>DO NOT SHARE THIS WITH ANYONE.</p>
+      <h2 style="background: rgba(9, 4, 81, 0.80);margin: 0 auto;width: max-content;padding: 0 10px;color: #FFCE70;border-radius: 4px;">${otp}</h2>
+      <p style="font-size:0.9em;">Regards,<br />Evil Eye Remedy</p>
       <hr style="border:none;border-top:1px solid #eee" />
       <div style="float:right;padding:8px 0;color:#aaa;font-size:0.8em;line-height:1;font-weight:300">
-        <p>Therapy Note Writer</p>
-        <p>1600 Amphitheatre Parkway</p>
-        <p>California</p>
+        <p>Evil Eye Remedy</p>
       </div>
     </div>
   </div>`,
   };
-  // sgMail
-  //   .send(msg)
-  //   .then(() => {
-  //     console.log("Email sent", `DO NOT SHARE THIS WITH ANYONE. Your Therapy Note OTP is ${otp}`);
-  //   })
-  //   .catch((error) => {
-  //     console.error(error);
-  //   });
-
-  console.log(
-    "Email sent",
-    `DO NOT SHARE THIS WITH ANYONE. Your Therapy Note OTP is ${otp}, Email: ${email}`
-  );
+  sgMail
+    .send(msg)
+    .then(() => {
+      console.log(
+        "Email sent",
+        `DO NOT SHARE THIS WITH ANYONE. Your Therapy Note OTP is ${otp}`
+      );
+    })
+    .catch((error) => {
+      console.error(error);
+    });
 };
 
 exports.login = async (req, res) => {
@@ -104,8 +109,8 @@ exports.signup = async (req, res) => {
       //   });
       // }
       return res.status(202).json({
-        error: "User already registered, Input OTP",
-        otp_open: true,
+        error: "User already registered, Please login.",
+        otp_open: false,
       });
     }
 
@@ -209,7 +214,10 @@ exports.verifyOTP = async (req, res, next) => {
     } else {
       const isMatch = user.otp === req.body.otp;
       if (!isMatch) {
-        return next(new ErrorResponse("Invalid OTP", 401));
+        return res.status(210).json({
+          error: "Invalid OTP",
+          otpFailed: true,
+        });
       }
 
       await User.findByIdAndUpdate(user._id, { otpVerified: true });

@@ -1,5 +1,13 @@
 const Prayer = require("../models/prayer");
+const sgMail = require("@sendgrid/mail");
 require("dotenv").config();
+
+const mailSendFrom = "info@evileyeremedy.com";
+
+sgMail.setApiKey(
+  process.env.SENDGRID_API_KEY ||
+    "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"
+);
 
 const stripe = require("stripe")(
   "***REMOVED***"
@@ -7,8 +15,34 @@ const stripe = require("stripe")(
 
 const BASE_URL = process.env.BASE_URL;
 
-const sendPrayerInfoToEmail = (email) => {
-  console.log("Email sent", `Email: ${email}`);
+const sendPrayerInfoToEmail = (email, name) => {
+  const msg = {
+    // to: "tir120114@gmail.com",
+    to: email,
+    from: mailSendFrom,
+    subject: `🧿 - ${name}, the Evil Eye prayer has been said for you - 🧿`,
+    html: `<div style="font-family: Helvetica,Arial,sans-serif;min-width:1000px;overflow:auto;line-height:2">
+    <div style="margin:50px auto;width:70%;padding:20px 0">
+      <div style="border-bottom:1px solid #eee">
+        <a href="" style="font-size:1.4em;color: #FFCE70;text-decoration:none;font-weight:600">Evil Eye Remedy</a>
+      </div>
+      <div style="border-bottom:1px solid #eee">
+      <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
+        We hope you feel better. Be kind to each other and be kind to the Earth.
+      </a>
+    </div>
+    </div>
+  </div>`,
+  };
+
+  sgMail
+    .send(msg)
+    .then(() => {
+      console.log("Email sent");
+    })
+    .catch((error) => {
+      console.error(error);
+    });
 };
 
 const sendPrayerInfoToPhone = (phone) => {
@@ -50,14 +84,14 @@ exports.prayer = async (req, res, next) => {
     };
 
     if (prayer) {
-      if (email && phone) {
-        sendPrayerInfoToEmail(email);
-        sendPrayerInfoToPhone(phone);
-      } else if (email) {
-        sendPrayerInfoToEmail(email);
-      } else if (phone) {
-        sendPrayerInfoToPhone(phone);
-      }
+      // if (email && phone) {
+      //   sendPrayerInfoToEmail(email, name);
+      //   sendPrayerInfoToPhone(phone);
+      // } else if (email) {
+      //   sendPrayerInfoToEmail(email, name);
+      // } else if (phone) {
+      //   sendPrayerInfoToPhone(phone);
+      // }
 
       res
         .status(201)
@@ -195,6 +229,19 @@ exports.recitePrayer = async (req, res) => {
 
     prayer.prayerDone = true;
     await prayer.save();
+
+    const { name, email, phone } = prayer;
+
+    if (prayer) {
+      if (email && phone) {
+        sendPrayerInfoToEmail(email, name);
+        sendPrayerInfoToPhone(phone);
+      } else if (email) {
+        sendPrayerInfoToEmail(email, name);
+      } else if (phone) {
+        sendPrayerInfoToPhone(phone);
+      }
+    }
 
     return res.status(200).json({
       prayerStart: true,
