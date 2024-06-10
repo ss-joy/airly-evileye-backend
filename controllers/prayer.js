@@ -243,6 +243,27 @@ exports.recitePrayer = async (req, res) => {
       }
     }
 
+    const prayerPart1 = process.env.RECITE_PRAYER_1;
+    const prayerPart2 = process.env.RECITE_PRAYER_2;
+    const prayerPart3 = process.env.RECITE_PRAYER_3;
+    const prayerPart4 = process.env.RECITE_PRAYER_4;
+
+    const prayerWord =
+      prayerPart1 +
+      " " +
+      name +
+      prayerPart2 +
+      " " +
+      name +
+      prayerPart3 +
+      " " +
+      name +
+      prayerPart4;
+
+      if(!prayerWord){
+        console.log("Prayer reading failed")
+      }
+
     return res.status(200).json({
       prayerStart: true,
       message: "Session is valid.",
