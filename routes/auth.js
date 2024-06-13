@@ -33,6 +33,7 @@ const {
 } = require("../validators/auth");
 const { changeEmail, verifyEmailOTP } = require("../controllers/emailChange");
 const { contact } = require("../controllers/contact");
+const { requireSignin } = require("../common-middleware");
 const router = express.Router();
 
 router.post("/login", validateLoginRequest, isRequestValidated, login);
@@ -40,6 +41,7 @@ router.post("/signup", validateSignupRequest, isRequestValidated, signup);
 router.post(
   "/updateUser",
   validateUpdateUserRequest,
+  requireSignin,
   isRequestValidated,
   updateUser
 );
@@ -47,15 +49,25 @@ router.post("/logout", logout);
 router.post("/verify", validateOTPRequest, verifyOTP);
 router.post("/otpResend", otpResend);
 
-router.post("/changeEmail", validateEmailChangeRequest, changeEmail);
+router.post(
+  "/changeEmail",
+  validateEmailChangeRequest,
+  requireSignin,
+  changeEmail
+);
 router.post("/verifyEmailOTP", validateOTPRequest, verifyEmailOTP);
 
-router.post("/updatePassword", validatepasswordRequest, updatePassword);
+router.post(
+  "/updatePassword",
+  validatepasswordRequest,
+  requireSignin,
+  updatePassword
+);
 router.post("/resetPassword", validateOTPRequest, resetPassword);
 router.post("/generateResetPasswordLink", generateResetPasswordLink);
 router.post("/resetPasswordFromLink", resetPasswordFromLink);
 
-router.post("/history", getHistory);
+router.post("/history", requireSignin, getHistory);
 
 router.post("/contact", validateContactRequest, contact);
 

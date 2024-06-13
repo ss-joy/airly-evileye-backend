@@ -9,7 +9,7 @@ const JWT_SECRET = process.env.JWT_SECRET;
 
 const generateJwtToken = (_id, email) => {
   return jwt.sign({ _id, email }, JWT_SECRET, {
-    expiresIn: "1d",
+    expiresIn: "1m",
   });
 };
 

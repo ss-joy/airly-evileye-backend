@@ -4,13 +4,28 @@ const JWT_SECRET = process.env.JWT_SECRET;
 
 exports.requireSignin = (req, res, next) => {
   if (req.headers.authorization) {
-    const token = req.headers.authorization.split(" ")[1];
-    const user = jwt.verify(token, JWT_SECRET);
-    req.user = user;
+    try {
+      const token = req.headers.authorization.split(" ")[1];
+      const user = jwt.verify(token, JWT_SECRET);
+      req.user = user;
+
+      const newToken = jwt.sign(
+        { _id: user._id, email: user.email },
+        JWT_SECRET,
+        {
+          expiresIn: "1m",
+        }
+      );
+
+      res.setHeader("Authorization", `Bearer ${newToken}`);
+
+      next();
+    } catch (error) {
+      return res.status(401).json({ message: "Authorization failed" });
+    }
   } else {
-    return res.status(400).json({ message: "Authorization required" });
+    return res.status(404).json({ message: "Authorization required" });
   }
-  next();
 };
 
 exports.userMiddleware = (req, res, next) => {
