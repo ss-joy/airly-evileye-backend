@@ -7,6 +7,7 @@ const client = new twilio(accountSid, authToken);
 
 exports.sendMessage = async (userNumber, message) => {
     try {
+        console.log("Message sent", `${message}`);
         await client.messages.create({
             body: message,
             to: `+${userNumber}`,
