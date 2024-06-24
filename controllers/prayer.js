@@ -1,3 +1,4 @@
+const { sendMessage } = require("../helpers/twilio");
 const Prayer = require("../models/prayer");
 const sgMail = require("@sendgrid/mail");
 require("dotenv").config();
@@ -45,8 +46,11 @@ const sendPrayerInfoToEmail = (email, name) => {
     });
 };
 
-const sendPrayerInfoToPhone = (phone) => {
-  console.log("Message sent", `Phone: ${phone}`);
+const sendPrayerInfoToPhone = (phone, name) => {
+  const message = `🧿 - ${name}, the Evil Eye prayer has been said for you - 🧿
+We hope you feel better. Be kind to each other and be kind to the Earth.`;
+
+  sendMessage(phone, message);
 };
 
 exports.prayer = async (req, res, next) => {
@@ -235,11 +239,11 @@ exports.recitePrayer = async (req, res) => {
     if (prayer) {
       if (email && phone) {
         sendPrayerInfoToEmail(email, name);
-        sendPrayerInfoToPhone(phone);
+        sendPrayerInfoToPhone(phone, name);
       } else if (email) {
         sendPrayerInfoToEmail(email, name);
       } else if (phone) {
-        sendPrayerInfoToPhone(phone);
+        sendPrayerInfoToPhone(phone, name);
       }
     }
 
@@ -260,9 +264,9 @@ exports.recitePrayer = async (req, res) => {
       name +
       prayerPart4;
 
-      if(!prayerWord){
-        console.log("Prayer reading failed")
-      }
+    if (!prayerWord) {
+      console.log("Prayer reading failed");
+    }
 
     return res.status(200).json({
       prayerStart: true,
