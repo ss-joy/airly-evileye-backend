@@ -13,7 +13,7 @@ exports.requireSignin = (req, res, next) => {
         { _id: user._id, email: user.email },
         JWT_SECRET,
         {
-          expiresIn: "1m",
+          expiresIn: "7d",
         }
       );
 

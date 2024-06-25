@@ -47,7 +47,6 @@ const sendPrayerInfoToEmail = (email, name) => {
 };
 
 const sendPrayerInfoToPhone = (phone, name) => {
-  console.log("Message sent", `Phone: ${phone} Name: ${name}`);
   const message = `🧿 - ${name}, the Evil Eye prayer has been said for you - 🧿
 We hope you feel better. Be kind to each other and be kind to the Earth.`;
 
