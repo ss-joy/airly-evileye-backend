@@ -175,7 +175,7 @@ exports.paymentCheckout = async (req, res) => {
 };
 
 exports.verifyCheckoutSession = async (req, res) => {
-  const { sessionId, prayerId } = req.body;
+  const { sessionId, prayerId, timeCount } = req.body;
 
   try {
     const prayer = await Prayer.findById(prayerId);
@@ -193,6 +193,7 @@ exports.verifyCheckoutSession = async (req, res) => {
     }
 
     prayer.paymentDone = true;
+    prayer.timeCount = timeCount;
     await prayer.save();
 
     if (prayer.paymentDone && prayer.prayerDone) {
@@ -231,21 +232,15 @@ exports.recitePrayer = async (req, res) => {
       return res.status(404).json({ message: "Prayer not found." });
     }
 
+    const { name, email, phone, timeCount } = prayer;
+
+    // if(timeCount == 100) {
+    //   prayer.prayerDone = true;
+    // } else {
+    //   prayer.prayerDone = false;
+    // }
     prayer.prayerDone = true;
     await prayer.save();
-
-    const { name, email, phone } = prayer;
-
-    if (prayer) {
-      if (email && phone) {
-        sendPrayerInfoToEmail(email, name);
-        sendPrayerInfoToPhone(phone, name);
-      } else if (email) {
-        sendPrayerInfoToEmail(email, name);
-      } else if (phone) {
-        sendPrayerInfoToPhone(phone, name);
-      }
-    }
 
     const prayerPart1 = process.env.RECITE_PRAYER_1;
     const prayerPart2 = process.env.RECITE_PRAYER_2;
@@ -268,9 +263,21 @@ exports.recitePrayer = async (req, res) => {
       console.log("Prayer reading failed");
     }
 
+    if (prayer && timeCount == 100) {
+      if (email && phone) {
+        sendPrayerInfoToEmail(email, name);
+        sendPrayerInfoToPhone(phone, name);
+      } else if (email) {
+        sendPrayerInfoToEmail(email, name);
+      } else if (phone) {
+        sendPrayerInfoToPhone(phone, name);
+      }
+    }
+
     return res.status(200).json({
       prayerStart: true,
       message: "Session is valid.",
+      timeCount: timeCount,
     });
   } catch (err) {
     res.status(500).json({ prayerStart: false, message: err.message });

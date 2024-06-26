@@ -44,6 +44,10 @@ const prayerSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    timeCount: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true }
 );
