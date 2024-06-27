@@ -175,7 +175,7 @@ exports.paymentCheckout = async (req, res) => {
 };
 
 exports.verifyCheckoutSession = async (req, res) => {
-  const { sessionId, prayerId } = req.body;
+  const { sessionId, prayerId, prayerCount } = req.body;
 
   try {
     const prayer = await Prayer.findById(prayerId);
@@ -192,8 +192,42 @@ exports.verifyCheckoutSession = async (req, res) => {
       });
     }
 
-    prayer.paymentDone = true;
-    await prayer.save();
+    if (prayerCount == 100) {
+      prayer.prayerDone = true;
+      await prayer.save();
+
+      const { name, email, phone } = prayer;
+
+      if (email && phone) {
+        sendPrayerInfoToEmail(email, name);
+        sendPrayerInfoToPhone(phone, name);
+      } else if (email) {
+        sendPrayerInfoToEmail(email, name);
+      } else if (phone) {
+        sendPrayerInfoToPhone(phone, name);
+      }
+
+      const prayerPart1 = process.env.RECITE_PRAYER_1;
+      const prayerPart2 = process.env.RECITE_PRAYER_2;
+      const prayerPart3 = process.env.RECITE_PRAYER_3;
+      const prayerPart4 = process.env.RECITE_PRAYER_4;
+
+      const prayerWord =
+        prayerPart1 +
+        " " +
+        name +
+        prayerPart2 +
+        " " +
+        name +
+        prayerPart3 +
+        " " +
+        name +
+        prayerPart4;
+
+      if (!prayerWord) {
+        console.log("Prayer reading failed");
+      }
+    }
 
     if (prayer.paymentDone && prayer.prayerDone) {
       return res.status(202).json({
@@ -206,6 +240,9 @@ exports.verifyCheckoutSession = async (req, res) => {
     const session = await stripe.checkout.sessions.retrieve(sessionId);
 
     if (session && session.payment_status === "paid") {
+      prayer.paymentDone = true;
+      await prayer.save();
+
       return res.status(200).json({
         paymentStatus: true,
         prayerDone: false,
@@ -229,43 +266,6 @@ exports.recitePrayer = async (req, res) => {
     const prayer = await Prayer.findById(prayerId);
     if (!prayer) {
       return res.status(404).json({ message: "Prayer not found." });
-    }
-
-    prayer.prayerDone = true;
-    await prayer.save();
-
-    const { name, email, phone } = prayer;
-
-    if (prayer) {
-      if (email && phone) {
-        sendPrayerInfoToEmail(email, name);
-        sendPrayerInfoToPhone(phone, name);
-      } else if (email) {
-        sendPrayerInfoToEmail(email, name);
-      } else if (phone) {
-        sendPrayerInfoToPhone(phone, name);
-      }
-    }
-
-    const prayerPart1 = process.env.RECITE_PRAYER_1;
-    const prayerPart2 = process.env.RECITE_PRAYER_2;
-    const prayerPart3 = process.env.RECITE_PRAYER_3;
-    const prayerPart4 = process.env.RECITE_PRAYER_4;
-
-    const prayerWord =
-      prayerPart1 +
-      " " +
-      name +
-      prayerPart2 +
-      " " +
-      name +
-      prayerPart3 +
-      " " +
-      name +
-      prayerPart4;
-
-    if (!prayerWord) {
-      console.log("Prayer reading failed");
     }
 
     return res.status(200).json({
