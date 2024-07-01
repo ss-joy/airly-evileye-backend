@@ -86,7 +86,7 @@ const sendOtp = (email, otp) => {
 
 exports.login = async (req, res) => {
   try {
-    const user = await User.findOne({ email: req.body.email }).select('email hash_password otpExpire otpVerified').exec();
+    const user = await User.findOne({ email: req.body.email }).select('_id name email hash_password otpExpire otpVerified').exec();
     if (!user) {
       return res.status(400).json({ error: "User not found" });
     }
