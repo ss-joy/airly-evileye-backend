@@ -61,14 +61,46 @@ const sendOtp = (email, otp) => {
     });
 };
 
+// exports.login = async (req, res) => {
+//   try {
+//     const user = await User.findOne({ email: req.body.email }).exec();
+//     if (!user) {
+//       return res.status(400).json({ error: "User not found" });
+//     }
+
+//     const isPasswordValid = await user.authenticate(req.body.password);
+//     if (!isPasswordValid) {
+//       return res.status(400).json({ error: "Incorrect password" });
+//     }
+
+//     const token = generateJwtToken(user._id, user.email);
+//     const { _id, name, email } = user;
+//     return res.status(200).json({
+//       token,
+//       user: { _id, name, email },
+//     });
+//   } catch (error) {
+//     return res.status(400).json({ error: error.message });
+//   }
+// };
+
 exports.login = async (req, res) => {
   try {
-    const user = await User.findOne({ email: req.body.email }).exec();
+    const user = await User.findOne({ email: req.body.email }).select('email hash_password otpExpire otpVerified').exec();
     if (!user) {
       return res.status(400).json({ error: "User not found" });
     }
 
-    const isPasswordValid = await user.authenticate(req.body.password);
+    // Check if OTP has expired
+    if (!user.otpVerified) {
+      const otpExpired = user.otpVerified;
+      if (!otpExpired) {
+        await User.findByIdAndDelete(user._id);
+        return res.status(400).json({ error: "OTP expired, please sign up again" });
+      }
+    }
+
+    const isPasswordValid = await bcrypt.compare(req.body.password, user.hash_password);
     if (!isPasswordValid) {
       return res.status(400).json({ error: "Incorrect password" });
     }
@@ -83,6 +115,7 @@ exports.login = async (req, res) => {
     return res.status(400).json({ error: error.message });
   }
 };
+
 
 const otpExpiration = 125;
 
@@ -147,49 +180,6 @@ exports.signup = async (req, res) => {
   }
 };
 
-exports.otpResend = async (req, res) => {
-  try {
-    const { email } = req.body;
-
-    const existingUser = await User.findOne({ email }).select(
-      "email otpExpire"
-    );
-
-    if (!existingUser) {
-      return res.status(204).json({
-        error: "User not found, Sign up again!",
-      });
-    }
-
-    const otpExpired =
-      new Date() - new Date(existingUser.otpExpire) > otpExpiration * 1000;
-
-    if (otpExpired) {
-      await User.findByIdAndDelete(existingUser._id);
-      return res.status(210).json({
-        error: "OTP verification expired, Sign up again!",
-        otpFailed: true,
-      });
-    }
-
-    let otp = generateVerificationCode();
-
-    existingUser.otp = otp;
-    existingUser.otpExpire = new Date(
-      new Date().getTime() + otpExpiration * 1000
-    );
-    await existingUser.save();
-
-    sendOtp(email, otp);
-
-    res.status(200).json({
-      message: "OTP resent successfully",
-    });
-  } catch (error) {
-    return res.status(500).json({ error: error.message });
-  }
-};
-
 exports.verifyOTP = async (req, res, next) => {
   const { email, otp } = req.body;
 
@@ -234,6 +224,49 @@ exports.verifyOTP = async (req, res, next) => {
   } catch (err) {
     console.error("Error during OTP verification:", err);
     next(err);
+  }
+};
+
+exports.otpResend = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    const existingUser = await User.findOne({ email }).select(
+      "email otpExpire"
+    );
+
+    if (!existingUser) {
+      return res.status(204).json({
+        error: "User not found, Sign up again!",
+      });
+    }
+
+    const otpExpired =
+      new Date() - new Date(existingUser.otpExpire) > otpExpiration * 1000;
+
+    if (otpExpired) {
+      await User.findByIdAndDelete(existingUser._id);
+      return res.status(210).json({
+        error: "OTP verification expired, Sign up again!",
+        otpFailed: true,
+      });
+    }
+
+    let otp = generateVerificationCode();
+
+    existingUser.otp = otp;
+    existingUser.otpExpire = new Date(
+      new Date().getTime() + otpExpiration * 1000
+    );
+    await existingUser.save();
+
+    sendOtp(email, otp);
+
+    res.status(200).json({
+      message: "OTP resent successfully",
+    });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
   }
 };
 
