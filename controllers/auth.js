@@ -18,12 +18,10 @@ const generateVerificationCode = () => {
   // return 11111;
 };
 
-const mailSendFrom = "info@evileyeremedy.com";
+const mailSendFrom = process.env.SENDGRID_EMAIL_FROM;
+const mailAPIKey = process.env.SENDGRID_API_KEY;
 
-sgMail.setApiKey(
-  process.env.SENDGRID_API_KEY ||
-    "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"
-);
+sgMail.setApiKey(mailAPIKey);
 
 const sendOtp = (email, otp) => {
   const msg = {
@@ -50,12 +48,7 @@ const sendOtp = (email, otp) => {
   };
   sgMail
     .send(msg)
-    .then(() => {
-      console.log(
-        "Email sent",
-        `DO NOT SHARE THIS WITH ANYONE. Your Therapy Note OTP is ${otp}`
-      );
-    })
+    .then(() => {})
     .catch((error) => {
       console.error(error);
     });
@@ -86,7 +79,9 @@ const sendOtp = (email, otp) => {
 
 exports.login = async (req, res) => {
   try {
-    const user = await User.findOne({ email: req.body.email }).select('_id name email hash_password otpExpire otpVerified').exec();
+    const user = await User.findOne({ email: req.body.email })
+      .select("_id name email hash_password otpExpire otpVerified")
+      .exec();
     if (!user) {
       return res.status(400).json({ error: "User not found" });
     }
@@ -96,11 +91,16 @@ exports.login = async (req, res) => {
       const otpExpired = user.otpVerified;
       if (!otpExpired) {
         await User.findByIdAndDelete(user._id);
-        return res.status(400).json({ error: "OTP expired, please sign up again" });
+        return res
+          .status(400)
+          .json({ error: "OTP expired, please sign up again" });
       }
     }
 
-    const isPasswordValid = await bcrypt.compare(req.body.password, user.hash_password);
+    const isPasswordValid = await bcrypt.compare(
+      req.body.password,
+      user.hash_password
+    );
     if (!isPasswordValid) {
       return res.status(400).json({ error: "Incorrect password" });
     }
@@ -115,7 +115,6 @@ exports.login = async (req, res) => {
     return res.status(400).json({ error: error.message });
   }
 };
-
 
 const otpExpiration = 125;
 

@@ -17,12 +17,10 @@ const generateVerificationCode = () => {
   // return 11111;
 };
 
-const mailSendFrom = "info@evileyeremedy.com";
+const mailSendFrom = process.env.SENDGRID_EMAIL_FROM;
+const mailAPIKey = process.env.SENDGRID_API_KEY;
 
-sgMail.setApiKey(
-  process.env.SENDGRID_API_KEY ||
-    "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"
-);
+sgMail.setApiKey(mailAPIKey);
 
 const sendOtp = (email, otp) => {
   const msg = {
@@ -48,12 +46,7 @@ const sendOtp = (email, otp) => {
   };
   sgMail
     .send(msg)
-    .then(() => {
-      console.log(
-        "Email sent",
-        `DO NOT SHARE THIS WITH ANYONE. Your Therapy Note OTP is ${otp}`
-      );
-    })
+    .then(() => {})
     .catch((error) => {
       console.error(error);
     });

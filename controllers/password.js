@@ -5,12 +5,10 @@ const ErrorResponse = require("../utils/errorResponse");
 const sgMail = require("@sendgrid/mail");
 require("dotenv").config();
 
-const mailSendFrom = "info@evileyeremedy.com";
+const mailSendFrom = process.env.SENDGRID_EMAIL_FROM;
+const mailAPIKey = process.env.SENDGRID_API_KEY;
 
-sgMail.setApiKey(
-  process.env.SENDGRID_API_KEY ||
-    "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"
-);
+sgMail.setApiKey(mailAPIKey);
 
 const resetPasswordLink = (resetLink, email) => {
   const msg = {
@@ -36,9 +34,7 @@ const resetPasswordLink = (resetLink, email) => {
 
   sgMail
     .send(msg)
-    .then(() => {
-      console.log("Email sent");
-    })
+    .then(() => {})
     .catch((error) => {
       console.error(error);
     });

@@ -3,18 +3,15 @@ const Prayer = require("../models/prayer");
 const sgMail = require("@sendgrid/mail");
 require("dotenv").config();
 
-const mailSendFrom = "info@evileyeremedy.com";
-
-sgMail.setApiKey(
-  process.env.SENDGRID_API_KEY ||
-    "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"
-);
-
-const stripe = require("stripe")(
-  "***REMOVED***"
-);
+const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+const stripe = require("stripe")(stripeSecretKey);
 
 const BASE_URL = process.env.BASE_URL;
+
+const mailSendFrom = process.env.SENDGRID_EMAIL_FROM;
+const mailAPIKey = process.env.SENDGRID_API_KEY;
+
+sgMail.setApiKey(mailAPIKey);
 
 const sendPrayerInfoToEmail = (email, name) => {
   const msg = {
@@ -38,9 +35,7 @@ const sendPrayerInfoToEmail = (email, name) => {
 
   sgMail
     .send(msg)
-    .then(() => {
-      console.log("Email sent");
-    })
+    .then(() => {})
     .catch((error) => {
       console.error(error);
     });

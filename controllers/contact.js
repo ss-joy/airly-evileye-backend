@@ -1,12 +1,10 @@
 const Contact = require("../models/contact");
 const sgMail = require("@sendgrid/mail");
 
-const mailSendFrom ="info@evileyeremedy.com";
+const mailSendFrom = process.env.SENDGRID_EMAIL_FROM;
+const mailAPIKey = process.env.SENDGRID_API_KEY;
 
-sgMail.setApiKey(
-  process.env.SENDGRID_API_KEY ||
-    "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"
-);
+sgMail.setApiKey(mailAPIKey);
 
 exports.contact = async (req, res, next) => {
   const { name, email, phone, message } = req.body;
@@ -20,8 +18,8 @@ exports.contact = async (req, res, next) => {
 
   try {
     const msg = {
-      // to: "tir120114@gmail.com",
-      to: mailSendFrom,
+      to: "tir120114@gmail.com",
+      // to: mailSendFrom,
       from: mailSendFrom,
       subject: "Contact Form",
 
@@ -43,9 +41,7 @@ exports.contact = async (req, res, next) => {
     };
     sgMail
       .send(msg)
-      .then(() => {
-        console.log("Contact email sent");
-      })
+      .then(() => {})
       .catch((error) => {
         console.error(error);
       });
