@@ -41,6 +41,38 @@ const sendPrayerInfoToEmail = (email, name) => {
     });
 };
 
+const sendPrayerInfoToEmailGift = (email, name, giftName) => {
+  const msg = {
+    // to: "tir120114@gmail.com",
+    to: email,
+    from: mailSendFrom,
+    subject: `🧿 - ${name}, the Evil Eye prayer has been said for you - 🧿`,
+    html: `<div style="font-family: Helvetica,Arial,sans-serif;min-width:1000px;overflow:auto;line-height:2">
+    <div style="margin:50px auto;width:70%;padding:20px 0">
+      <div style="border-bottom:1px solid #eee">
+        <a href="" style="font-size:1.4em;color: #FFCE70;text-decoration:none;font-weight:600">Evil Eye Remedy</a>
+      </div>
+      <div style="border-bottom:1px solid #eee">
+      <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
+        We hope you feel better. This gift was sent to you by 
+      </a>
+      <a href="" style="font-size:1.4em;color: #FFCE70;text-decoration:none;font-weight:600">${giftName}</a>
+      <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
+        . Be kind to each other and be kind to the Earth.
+      </a>
+    </div>
+    </div>
+  </div>`,
+  };
+
+  sgMail
+    .send(msg)
+    .then(() => {})
+    .catch((error) => {
+      console.error(error);
+    });
+};
+
 const sendPrayerInfoToPhone = (phone, name) => {
   const message = `🧿 - ${name}, the Evil Eye prayer has been said for you - 🧿
 We hope you feel better. Be kind to each other and be kind to the Earth.`;
@@ -48,9 +80,25 @@ We hope you feel better. Be kind to each other and be kind to the Earth.`;
   sendMessage(phone, message);
 };
 
+const sendPrayerInfoToPhoneGift = (phone, name, giftName) => {
+  const message = `🧿 - ${name}, the Evil Eye prayer has been said for you - 🧿
+We hope you feel better. This gift was sent to you by ${giftName}. Be kind to each other and be kind to the Earth.`;
+
+  sendMessage(phone, message);
+};
+
 exports.prayer = async (req, res, next) => {
   try {
-    const { name, email, phone, discountedPrice, createdBy, guest } = req.body;
+    const {
+      name,
+      email,
+      phone,
+      discountedPrice,
+      createdBy,
+      guest,
+      gift,
+      giftName,
+    } = req.body;
 
     let prayerData;
 
@@ -61,6 +109,8 @@ exports.prayer = async (req, res, next) => {
         phone,
         price: discountedPrice,
         guest,
+        gift,
+        giftName,
       });
     } else {
       prayerData = new Prayer({
@@ -70,6 +120,8 @@ exports.prayer = async (req, res, next) => {
         price: discountedPrice,
         createdBy,
         guest,
+        gift,
+        giftName,
       });
     }
 
@@ -191,15 +243,26 @@ exports.verifyCheckoutSession = async (req, res) => {
       prayer.prayerDone = true;
       await prayer.save();
 
-      const { name, email, phone } = prayer;
+      const { name, email, phone, gift, giftName } = prayer;
 
-      if (email && phone) {
-        sendPrayerInfoToEmail(email, name);
-        sendPrayerInfoToPhone(phone, name);
-      } else if (email) {
-        sendPrayerInfoToEmail(email, name);
-      } else if (phone) {
-        sendPrayerInfoToPhone(phone, name);
+      if (gift) {
+        if (email && phone) {
+          sendPrayerInfoToEmailGift(email, name, giftName);
+          sendPrayerInfoToPhoneGift(phone, name, giftName);
+        } else if (email) {
+          sendPrayerInfoToEmailGift(email, name, giftName);
+        } else if (phone) {
+          sendPrayerInfoToPhoneGift(phone, name, giftName);
+        }
+      } else {
+        if (email && phone) {
+          sendPrayerInfoToEmail(email, name);
+          sendPrayerInfoToPhone(phone, name);
+        } else if (email) {
+          sendPrayerInfoToEmail(email, name);
+        } else if (phone) {
+          sendPrayerInfoToPhone(phone, name);
+        }
       }
 
       const prayerPart1 = process.env.RECITE_PRAYER_1;
