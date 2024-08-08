@@ -46,7 +46,7 @@ const sendPrayerInfoToEmailGift = (email, name, giftName) => {
     // to: "tir120114@gmail.com",
     to: email,
     from: mailSendFrom,
-    subject: `🧿 - ${name}, the Evil Eye prayer has been said for you - 🧿`,
+    subject: `🧿 - ${giftName}, the Evil Eye prayer has been said for you - 🧿`,
     html: `<div style="font-family: Helvetica,Arial,sans-serif;min-width:1000px;overflow:auto;line-height:2">
     <div style="margin:50px auto;width:70%;padding:20px 0">
       <div style="border-bottom:1px solid #eee">
@@ -56,7 +56,7 @@ const sendPrayerInfoToEmailGift = (email, name, giftName) => {
       <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
         We hope you feel better. This gift was sent to you by 
       </a>
-      <a href="" style="font-size:1.4em;color: #FFCE70;text-decoration:none;font-weight:600">${giftName}</a>
+      <a href="" style="font-size:1.4em;color: #FFCE70;text-decoration:none;font-weight:600">${name}</a>
       <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
         . Be kind to each other and be kind to the Earth.
       </a>
@@ -81,8 +81,8 @@ We hope you feel better. Be kind to each other and be kind to the Earth.`;
 };
 
 const sendPrayerInfoToPhoneGift = (phone, name, giftName) => {
-  const message = `🧿 - ${name}, the Evil Eye prayer has been said for you - 🧿
-We hope you feel better. This gift was sent to you by ${giftName}. Be kind to each other and be kind to the Earth.`;
+  const message = `🧿 - ${giftName}, the Evil Eye prayer has been said for you - 🧿
+We hope you feel better. This gift was sent to you by ${name}. Be kind to each other and be kind to the Earth.`;
 
   sendMessage(phone, message);
 };
