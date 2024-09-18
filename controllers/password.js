@@ -24,7 +24,7 @@ const resetPasswordLink = (resetLink, email) => {
       <p>Click on the following link to reset your password. DO NOT SHARE THIS WITH ANYONE.</p>
       <a href=${resetLink} style="margin: 0 auto;width: max-content;padding: 0 10px;border-radius: 4px;">${resetLink}</a>
       <p style="font-size:0.9em;">Regards,<br />Evil Eye Remedy</p>
-      <p><a href="https://evileyeremedy.com" target="_blank" style="color: #aaa; font-size: 0.8em;">evileyeremedy.com</a></p>
+      <p style="font-size:0.9em">Web: <a href="https://evileyeremedy.com" target="_blank" style="color: #111; font-size: 0.9em;">evileyeremedy.com</a></p>
       <hr style="border:none;border-top:1px solid #eee" />
       <div style="float:right;padding:8px 0;color:#aaa;font-size:0.8em;line-height:1;font-weight:300">
         <p>Evil Eye Remedy</p>

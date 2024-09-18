@@ -28,6 +28,13 @@ const sendPrayerInfoToEmail = (email, name) => {
       <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
         We hope you feel better. Be kind to each other and be kind to the Earth.
       </a>
+        
+      <p style="font-size:0.9em;">Regards,<br />Evil Eye Remedy</p>
+      <p style="font-size:0.9em">Web: <a href="https://evileyeremedy.com" target="_blank" style="color: #111; font-size: 0.9em;">evileyeremedy.com</a></p>
+
+      <div style="float:right;padding:8px 0;color:#aaa;font-size:0.8em;line-height:1;font-weight:300">
+        <p>Evil Eye Remedy</p>
+      </div>
     </div>
     </div>
   </div>`,
@@ -60,6 +67,13 @@ const sendPrayerInfoToEmailGift = (email, name, giftName) => {
       <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
         . Be kind to each other and be kind to the Earth.
       </a>
+
+      <p style="font-size:0.9em;">Regards,<br />Evil Eye Remedy</p>
+      <p style="font-size:0.9em">Web: <a href="https://evileyeremedy.com" target="_blank" style="color: #111; font-size: 0.9em;">evileyeremedy.com</a></p>
+
+      <div style="float:right;padding:8px 0;color:#aaa;font-size:0.8em;line-height:1;font-weight:300">
+        <p>Evil Eye Remedy</p>
+      </div>
     </div>
     </div>
   </div>`,
