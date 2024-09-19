@@ -89,14 +89,18 @@ const sendPrayerInfoToEmailGift = (email, name, giftName) => {
 
 const sendPrayerInfoToPhone = (phone, name) => {
   const message = `🧿 - ${name}, the Evil Eye prayer has been said for you - 🧿
-We hope you feel better. Be kind to each other and be kind to the Earth.`;
+We hope you feel better. Be kind to each other and be kind to the Earth.
+
+Web: evileyeremedy.com`;
 
   sendMessage(phone, message);
 };
 
 const sendPrayerInfoToPhoneGift = (phone, name, giftName) => {
   const message = `🧿 - ${giftName}, the Evil Eye prayer has been said for you - 🧿
-We hope you feel better. This gift was sent to you by ${name}. Be kind to each other and be kind to the Earth.`;
+We hope you feel better. This gift was sent to you by ${name}. Be kind to each other and be kind to the Earth.
+
+Web: evileyeremedy.com`;
 
   sendMessage(phone, message);
 };
