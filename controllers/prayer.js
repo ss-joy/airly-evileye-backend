@@ -109,7 +109,7 @@ Web: evileyeremedy.com`;
 
 const sendPrayerInfoToPhoneGiftNotChecked = (phone, name, giftName) => {
   const message = `🧿 - ${giftName}, the Evil Eye prayer has been said for you - 🧿
-We hope you feel better. Be kind to each other and be kind to the Earth.
+We hope you feel better. Be kind to each other and be kind to the Earth. Test.
 
 Web: evileyeremedy.com`;
 
