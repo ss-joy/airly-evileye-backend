@@ -109,7 +109,7 @@ Web: evileyeremedy.com`;
 
 const sendPrayerInfoToPhoneGiftNotChecked = (phone, name, giftName) => {
   const message = `🧿 - ${giftName}, the Evil Eye prayer has been said for you - 🧿
-We hope you feel better. Be kind to each other and be kind to the Earth. Test.
+We hope you feel better. Be kind to each other and be kind to the Earth.
 
 Web: evileyeremedy.com`;
 
@@ -137,7 +137,7 @@ exports.prayer = async (req, res, next) => {
         email,
         phone,
         price: discountedPrice,
-        guest,
+        isGuest: guest,
         gift,
         giftName,
       });
@@ -148,7 +148,7 @@ exports.prayer = async (req, res, next) => {
         phone,
         price: discountedPrice,
         createdBy,
-        guest,
+        isGuest: guest,
         gift,
         giftName,
       });
@@ -272,7 +272,7 @@ exports.verifyCheckoutSession = async (req, res) => {
       prayer.prayerDone = true;
       await prayer.save();
 
-      const { name, email, phone, gift, giftName, guest } = prayer;
+      const { name, email, phone, gift, giftName, isGuest, createdBy } = prayer;
 
       if (gift) {
         if (email && phone) {
@@ -284,7 +284,16 @@ exports.verifyCheckoutSession = async (req, res) => {
           sendPrayerInfoToPhoneGift(phone, name, giftName);
         }
       } else {
-        if (guest) {
+        if (isGuest) {
+          if (email && phone) {
+            sendPrayerInfoToEmailGift(email, name, giftName);
+            sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
+          } else if (email) {
+            sendPrayerInfoToEmailGift(email, name, giftName);
+          } else if (phone) {
+            sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
+          }
+        } else if (createdBy) {
           if (email && phone) {
             sendPrayerInfoToEmailGift(email, name, giftName);
             sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
