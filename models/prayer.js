@@ -32,6 +32,10 @@ const prayerSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    recipient: {
+      type: String,
+      default: null,
+    },
     checkoutSessionID: {
       type: String,
       default: null,

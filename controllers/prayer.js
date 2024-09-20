@@ -94,6 +94,7 @@ We hope you feel better. Be kind to each other and be kind to the Earth.
 Web: evileyeremedy.com`;
 
   sendMessage(phone, message);
+  // console.log(message);
 };
 
 const sendPrayerInfoToPhoneGift = (phone, name, giftName) => {
@@ -103,6 +104,7 @@ We hope you feel better. This gift was sent to you by ${name}. Be kind to each o
 Web: evileyeremedy.com`;
 
   sendMessage(phone, message);
+  // console.log(message);
 };
 
 // notify not checked
@@ -114,6 +116,7 @@ We hope you feel better. Be kind to each other and be kind to the Earth.
 Web: evileyeremedy.com`;
 
   sendMessage(phone, message);
+  // console.log(message);
 };
 
 exports.prayer = async (req, res, next) => {
@@ -127,6 +130,7 @@ exports.prayer = async (req, res, next) => {
       guest,
       gift,
       giftName,
+      recipient,
     } = req.body;
 
     let prayerData;
@@ -140,6 +144,7 @@ exports.prayer = async (req, res, next) => {
         isGuest: guest,
         gift,
         giftName,
+        recipient,
       });
     } else {
       prayerData = new Prayer({
@@ -151,6 +156,7 @@ exports.prayer = async (req, res, next) => {
         isGuest: guest,
         gift,
         giftName,
+        recipient,
       });
     }
 
@@ -272,9 +278,10 @@ exports.verifyCheckoutSession = async (req, res) => {
       prayer.prayerDone = true;
       await prayer.save();
 
-      const { name, email, phone, gift, giftName, isGuest, createdBy } = prayer;
+      const { name, email, phone, gift, giftName, isGuest, recipient } = prayer;
 
       if (gift) {
+        // console.log("gift", email, name, giftName);
         if (email && phone) {
           sendPrayerInfoToEmailGift(email, name, giftName);
           sendPrayerInfoToPhoneGift(phone, name, giftName);
@@ -283,26 +290,19 @@ exports.verifyCheckoutSession = async (req, res) => {
         } else if (phone) {
           sendPrayerInfoToPhoneGift(phone, name, giftName);
         }
+      } else if (recipient === "someone_else") {
+        // console.log("someone_else", name, giftName);
+        if (email && phone) {
+          sendPrayerInfoToEmailGift(email, name, giftName);
+          sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
+        } else if (email) {
+          sendPrayerInfoToEmailGift(email, name, giftName);
+        } else if (phone) {
+          sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
+        }
       } else {
-        if (isGuest) {
-          if (email && phone) {
-            sendPrayerInfoToEmailGift(email, name, giftName);
-            sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
-          } else if (email) {
-            sendPrayerInfoToEmailGift(email, name, giftName);
-          } else if (phone) {
-            sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
-          }
-        } else if (createdBy) {
-          if (email && phone) {
-            sendPrayerInfoToEmailGift(email, name, giftName);
-            sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
-          } else if (email) {
-            sendPrayerInfoToEmailGift(email, name, giftName);
-          } else if (phone) {
-            sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
-          }
-        } else {
+        {
+          // console.log("normal", email, name, giftName);
           if (email && phone) {
             sendPrayerInfoToEmail(email, name);
             sendPrayerInfoToPhone(phone, name);
