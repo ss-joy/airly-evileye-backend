@@ -291,14 +291,33 @@ exports.verifyCheckoutSession = async (req, res) => {
           sendPrayerInfoToPhoneGift(phone, name, giftName);
         }
       } else if (recipient === "someone_else") {
-        // console.log("someone_else", name, giftName);
-        if (email && phone) {
-          sendPrayerInfoToEmailGift(email, name, giftName);
-          sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
-        } else if (email) {
-          sendPrayerInfoToEmailGift(email, name, giftName);
-        } else if (phone) {
-          sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
+        if (gift && giftName) {
+          if (email && phone) {
+            sendPrayerInfoToEmailGift(email, name, giftName);
+            sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
+          } else if (email) {
+            sendPrayerInfoToEmailGift(email, name, giftName);
+          } else if (phone) {
+            sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
+          }
+        } else if(giftName){
+          if (email && phone) {
+            sendPrayerInfoToEmail(email, giftName);
+            sendPrayerInfoToPhone(phone, giftName);
+          } else if (email) {
+            sendPrayerInfoToEmail(email, giftName);
+          } else if (phone) {
+            sendPrayerInfoToPhone(phone, giftName);
+          }
+        } else {
+          if (email && phone) {
+            sendPrayerInfoToEmail(email, name);
+            sendPrayerInfoToPhone(phone, name);
+          } else if (email) {
+            sendPrayerInfoToEmail(email, name);
+          } else if (phone) {
+            sendPrayerInfoToPhone(phone, name);
+          }
         }
       } else {
         {
