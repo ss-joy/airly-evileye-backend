@@ -13,6 +13,45 @@ const mailAPIKey = process.env.SENDGRID_API_KEY;
 
 sgMail.setApiKey(mailAPIKey);
 
+//guest myself, donot notify
+//login donot notify
+const sendPrayerInfoToGiftMyselfEmail = (email) => {
+  const msg = {
+    // to: "tir120114@gmail.com",
+    to: email,
+    from: mailSendFrom,
+    subject: `🧿 - The Evil Eye prayer has been said for you - 🧿`,
+    html: `<div style="font-family: Helvetica,Arial,sans-serif;min-width:1000px;overflow:auto;line-height:2">
+    <div style="margin:50px auto;width:70%;padding:20px 0">
+      <div style="border-bottom:1px solid #eee">
+        <a href="" style="font-size:1.4em;color: #FFCE70;text-decoration:none;font-weight:600">Evil Eye Remedy</a>
+      </div>
+      <div style="border-bottom:1px solid #eee">
+      <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
+        We hope you feel better. Be kind to each other and be kind to the Earth.
+      </a>
+        
+      <p style="font-size:0.9em;">Regards,<br />Evil Eye Remedy</p>
+      <p style="font-size:0.9em">Web: <a href="https://evileyeremedy.com" target="_blank" style="color: #111; font-size: 0.9em;">evileyeremedy.com</a></p>
+
+      <div style="float:right;padding:8px 0;color:#aaa;font-size:0.8em;line-height:1;font-weight:300">
+        <p>Evil Eye Remedy</p>
+      </div>
+    </div>
+    </div>
+  </div>`,
+  };
+
+  sgMail
+    .send(msg)
+    .then(() => {})
+    .catch((error) => {
+      console.error(error);
+    });
+};
+
+//guest else, donot notify
+//login myself, login else
 const sendPrayerInfoToEmail = (email, name) => {
   const msg = {
     // to: "tir120114@gmail.com",
@@ -48,6 +87,7 @@ const sendPrayerInfoToEmail = (email, name) => {
     });
 };
 
+//login gift
 const sendPrayerInfoToEmailGift = (email, name, giftName) => {
   const msg = {
     // to: "tir120114@gmail.com",
@@ -87,6 +127,55 @@ const sendPrayerInfoToEmailGift = (email, name, giftName) => {
     });
 };
 
+const sendPrayerInfoToEmailLoginNotNotify = (email, name, giftName) => {
+  const msg = {
+    // to: "tir120114@gmail.com",
+    to: email,
+    from: mailSendFrom,
+    subject: `🧿 - ${name}, the Evil Eye prayer has been said - 🧿`,
+    html: `<div style="font-family: Helvetica,Arial,sans-serif;min-width:1000px;overflow:auto;line-height:2">
+    <div style="margin:50px auto;width:70%;padding:20px 0">
+      <div style="border-bottom:1px solid #eee">
+        <a href="" style="font-size:1.4em;color: #FFCE70;text-decoration:none;font-weight:600">Evil Eye Remedy</a>
+      </div>
+      <div style="border-bottom:1px solid #eee">
+      <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
+        We hope you feel better. Be kind to each other and be kind to the Earth.
+      </a>
+        
+      <p style="font-size:0.9em;">Regards,<br />Evil Eye Remedy</p>
+      <p style="font-size:0.9em">Web: <a href="https://evileyeremedy.com" target="_blank" style="color: #111; font-size: 0.9em;">evileyeremedy.com</a></p>
+
+      <div style="float:right;padding:8px 0;color:#aaa;font-size:0.8em;line-height:1;font-weight:300">
+        <p>Evil Eye Remedy</p>
+      </div>
+    </div>
+    </div>
+  </div>`,
+  };
+
+  sgMail
+    .send(msg)
+    .then(() => {})
+    .catch((error) => {
+      console.error(error);
+    });
+};
+
+//guest myself, donot notify,
+//login donot notify
+const sendPrayerInfoToGuestMyselfPhone = (phone) => {
+  const message = `🧿 - The Evil Eye prayer has been said for you - 🧿
+We hope you feel better. Be kind to each other and be kind to the Earth.
+
+Web: evileyeremedy.com`;
+
+  sendMessage(phone, message);
+  // console.log(message);
+};
+
+//guest else,
+//login myself, login else
 const sendPrayerInfoToPhone = (phone, name) => {
   const message = `🧿 - ${name}, the Evil Eye prayer has been said for you - 🧿
 We hope you feel better. Be kind to each other and be kind to the Earth.
@@ -96,6 +185,8 @@ Web: evileyeremedy.com`;
   sendMessage(phone, message);
   // console.log(message);
 };
+
+//login gift
 
 const sendPrayerInfoToPhoneGift = (phone, name, giftName) => {
   const message = `🧿 - ${giftName}, the Evil Eye prayer has been said for you - 🧿
@@ -107,10 +198,8 @@ Web: evileyeremedy.com`;
   // console.log(message);
 };
 
-// notify not checked
-
-const sendPrayerInfoToPhoneGiftNotChecked = (phone, name, giftName) => {
-  const message = `🧿 - ${giftName}, the Evil Eye prayer has been said for you - 🧿
+const sendPrayerInfoToPhoneLoginNotNotify = (phone, name, giftName) => {
+  const message = `🧿 - ${name}, the Evil Eye prayer has been said - 🧿
 We hope you feel better. Be kind to each other and be kind to the Earth.
 
 Web: evileyeremedy.com`;
@@ -280,58 +369,110 @@ exports.verifyCheckoutSession = async (req, res) => {
 
       const { name, email, phone, gift, giftName, isGuest, recipient } = prayer;
 
-      if (gift) {
-        // console.log("gift", email, name, giftName);
-        if (email && phone) {
-          sendPrayerInfoToEmailGift(email, name, giftName);
-          sendPrayerInfoToPhoneGift(phone, name, giftName);
-        } else if (email) {
-          sendPrayerInfoToEmailGift(email, name, giftName);
-        } else if (phone) {
-          sendPrayerInfoToPhoneGift(phone, name, giftName);
-        }
-      } else if (recipient === "someone_else") {
-        if (gift && giftName) {
-          if (email && phone) {
-            sendPrayerInfoToEmailGift(email, name, giftName);
-            sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
-          } else if (email) {
-            sendPrayerInfoToEmailGift(email, name, giftName);
+      //guest mode only
+
+      if (isGuest) {
+        if (recipient === "myself") {
+          if (email) {
+            sendPrayerInfoToGiftMyselfEmail(email);
           } else if (phone) {
-            sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
-          }
-        } else if(giftName){
-          if (email && phone) {
-            sendPrayerInfoToEmail(email, giftName);
-            sendPrayerInfoToPhone(phone, giftName);
-          } else if (email) {
-            sendPrayerInfoToEmail(email, giftName);
-          } else if (phone) {
-            sendPrayerInfoToPhone(phone, giftName);
+            sendPrayerInfoToGuestMyselfPhone(phone);
           }
         } else {
-          if (email && phone) {
-            sendPrayerInfoToEmail(email, name);
-            sendPrayerInfoToPhone(phone, name);
-          } else if (email) {
-            sendPrayerInfoToEmail(email, name);
-          } else if (phone) {
-            sendPrayerInfoToPhone(phone, name);
+          if (gift) {
+            //don't send notification
+            if (email) {
+              sendPrayerInfoToGiftMyselfEmail(email);
+            } else if (phone) {
+              sendPrayerInfoToGuestMyselfPhone(phone);
+            }
+          } else {
+            if (email) {
+              sendPrayerInfoToEmail(email, giftName);
+            } else if (phone) {
+              sendPrayerInfoToPhone(phone, giftName);
+            }
           }
         }
       } else {
-        {
-          // console.log("normal", email, name, giftName);
-          if (email && phone) {
-            sendPrayerInfoToEmail(email, name);
-            sendPrayerInfoToPhone(phone, name);
-          } else if (email) {
+        if (recipient === "myself") {
+          if (email) {
             sendPrayerInfoToEmail(email, name);
           } else if (phone) {
             sendPrayerInfoToPhone(phone, name);
           }
+        } else {
+          if (gift) {
+            //don't send notification
+            if (email) {
+              sendPrayerInfoToEmailLoginNotNotify(email, name, giftName);
+            } else if (phone) {
+              sendPrayerInfoToPhoneLoginNotNotify(email, name, giftName);
+            }
+          } else {
+            if (email) {
+              sendPrayerInfoToEmailGift(email, name, giftName);
+            } else if (phone) {
+              sendPrayerInfoToPhoneGift(phone, name, giftName);
+            }
+          }
         }
       }
+
+      // if (gift) {
+      //   // console.log("gift", email, name, giftName);
+
+      //   //previous
+      //   if (email && phone) {
+      //     sendPrayerInfoToEmailGift(email, name, giftName);
+      //     sendPrayerInfoToPhoneGift(phone, name, giftName);
+      //   } else if (email) {
+      //     sendPrayerInfoToEmailGift(email, name, giftName);
+      //   } else if (phone) {
+      //     sendPrayerInfoToPhoneGift(phone, name, giftName);
+      //   }
+      // } else if (recipient === "someone_else") {
+      //   if (gift && giftName) {
+      //     if (email && phone) {
+      //       sendPrayerInfoToEmailGift(email, name, giftName);
+      //       sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
+      //     } else if (email) {
+      //       sendPrayerInfoToEmailGift(email, name, giftName);
+      //     } else if (phone) {
+      //       sendPrayerInfoToPhoneGiftNotChecked(phone, name, giftName);
+      //     }
+      //   } else if (giftName) {
+      //     if (email && phone) {
+      //       sendPrayerInfoToEmail(email, giftName);
+      //       sendPrayerInfoToPhone(phone, giftName);
+      //     } else if (email) {
+      //       sendPrayerInfoToEmail(email, giftName);
+      //     } else if (phone) {
+      //       sendPrayerInfoToPhone(phone, giftName);
+      //     }
+      //   } else {
+      //     if (email && phone) {
+      //       sendPrayerInfoToEmail(email, name);
+      //       sendPrayerInfoToPhone(phone, name);
+      //     } else if (email) {
+      //       sendPrayerInfoToEmail(email, name);
+      //     } else if (phone) {
+      //       sendPrayerInfoToPhone(phone, name);
+      //     }
+      //   }
+      // } else {
+      //   {
+      //     // console.log("normal", email, name, giftName);
+      //     if (email && phone) {
+      //       sendPrayerInfoToEmail(email, name);
+      //       sendPrayerInfoToPhone(phone, name);
+      //     } else if (email) {
+      //       sendPrayerInfoToEmail(email, name);
+      //     } else if (phone) {
+      //       sendPrayerInfoToPhone(phone, name);
+      //     }
+      //   }
+      // }
 
       const prayerPart1 = process.env.RECITE_PRAYER_1;
       const prayerPart2 = process.env.RECITE_PRAYER_2;
