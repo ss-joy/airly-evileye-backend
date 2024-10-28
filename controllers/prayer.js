@@ -132,7 +132,7 @@ const sendPrayerInfoToEmailLoginNotNotify = (email, name, giftName) => {
     // to: "tir120114@gmail.com",
     to: email,
     from: mailSendFrom,
-    subject: `🧿 - ${name}, the Evil Eye prayer has been said - 🧿`,
+    subject: `🧿 - ${name}, the Evil Eye prayer has been said for ${giftName} - 🧿`,
     html: `<div style="font-family: Helvetica,Arial,sans-serif;min-width:1000px;overflow:auto;line-height:2">
     <div style="margin:50px auto;width:70%;padding:20px 0">
       <div style="border-bottom:1px solid #eee">
@@ -140,7 +140,7 @@ const sendPrayerInfoToEmailLoginNotNotify = (email, name, giftName) => {
       </div>
       <div style="border-bottom:1px solid #eee">
       <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
-        We hope you feel better. Be kind to each other and be kind to the Earth.
+        We hope ${giftName} feel better. Be kind to each other and be kind to the Earth.
       </a>
         
       <p style="font-size:0.9em;">Regards,<br />Evil Eye Remedy</p>
@@ -199,8 +199,8 @@ Web: evileyeremedy.com`;
 };
 
 const sendPrayerInfoToPhoneLoginNotNotify = (phone, name, giftName) => {
-  const message = `🧿 - ${name}, the Evil Eye prayer has been said - 🧿
-We hope you feel better. Be kind to each other and be kind to the Earth.
+  const message = `🧿 - ${name}, the Evil Eye prayer has been said for ${giftName} - 🧿
+We hope ${giftName} feel better. Be kind to each other and be kind to the Earth.
 
 Web: evileyeremedy.com`;
 
