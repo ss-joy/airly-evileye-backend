@@ -4,6 +4,8 @@ const sgMail = require("@sendgrid/mail");
 const mailSendFrom = process.env.SENDGRID_EMAIL_FROM;
 const mailAPIKey = process.env.SENDGRID_API_KEY;
 
+require("dotenv").config();
+
 sgMail.setApiKey(mailAPIKey);
 
 exports.contact = async (req, res, next) => {
