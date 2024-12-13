@@ -21,7 +21,7 @@ exports.contact = async (req, res, next) => {
   try {
     const msg = {
       // to: "tir120114@gmail.com",
-      to: "tir120114@gmail.com",
+      to: "info@evileyeremedy.com",
       from: mailSendFrom,
       subject: "Contact Form",
 
