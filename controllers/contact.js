@@ -15,11 +15,11 @@ exports.contact = async (req, res, next) => {
     phone,
     message,
   });
-
+  const mailSendTo = process.env.SENDGRID_EMAIL_FROM;
   try {
     const msg = {
-      to: "tir120114@gmail.com",
-      // to: mailSendFrom,
+      // to: "tir120114@gmail.com",
+      to: mailSendTo,
       from: mailSendFrom,
       subject: "Contact Form",
 
