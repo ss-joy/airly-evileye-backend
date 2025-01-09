@@ -50,6 +50,42 @@ const sendPrayerInfoToGiftMyselfEmail = (email) => {
     });
 };
 
+//guest donot notify
+const sendPrayerInfoToGiftElseEmail = (email) => {
+  const msg = {
+    // to: "tir120114@gmail.com",
+    to: email,
+    from: mailSendFrom,
+    subject: `🧿 - The Evil Eye prayer has been said for anonymous - 🧿`,
+    html: `<div style="font-family: Helvetica,Arial,sans-serif;min-width:1000px;overflow:auto;line-height:2">
+    <div style="margin:50px auto;width:70%;padding:20px 0">
+      <div style="border-bottom:1px solid #eee">
+        <a href="" style="font-size:1.4em;color: #FFCE70;text-decoration:none;font-weight:600">Evil Eye Remedy</a>
+      </div>
+      <div style="border-bottom:1px solid #eee">
+      <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
+        We hope you feel better. Be kind to each other and be kind to the Earth.
+      </a>
+        
+      <p style="font-size:0.9em;">Regards,<br />Evil Eye Remedy</p>
+      <p style="font-size:0.9em">Web: <a href="https://evileyeremedy.com" target="_blank" style="color: #111; font-size: 0.9em;">evileyeremedy.com</a></p>
+
+      <div style="float:right;padding:8px 0;color:#aaa;font-size:0.8em;line-height:1;font-weight:300">
+        <p>Evil Eye Remedy</p>
+      </div>
+    </div>
+    </div>
+  </div>`,
+  };
+
+  sgMail
+    .send(msg)
+    .then(() => {})
+    .catch((error) => {
+      console.error(error);
+    });
+};
+
 //guest else, donot notify
 //login myself, login else
 const sendPrayerInfoToEmail = (email, name) => {
@@ -166,6 +202,17 @@ const sendPrayerInfoToEmailLoginNotNotify = (email, name, giftName) => {
 //login donot notify
 const sendPrayerInfoToGuestMyselfPhone = (phone) => {
   const message = `🧿 - The Evil Eye prayer has been said for you - 🧿
+We hope you feel better. Be kind to each other and be kind to the Earth.
+
+Web: evileyeremedy.com`;
+
+  sendMessage(phone, message);
+  // console.log(message);
+};
+
+//guest donot notify,
+const sendPrayerInfoToGuestElsePhone = (phone) => {
+  const message = `🧿 - The Evil Eye prayer has been said for anonymous- 🧿
 We hope you feel better. Be kind to each other and be kind to the Earth.
 
 Web: evileyeremedy.com`;
@@ -382,9 +429,9 @@ exports.verifyCheckoutSession = async (req, res) => {
           if (gift) {
             //don't send notification
             if (email) {
-              sendPrayerInfoToGiftMyselfEmail(email);
+              sendPrayerInfoToGiftElseEmail(email);
             } else if (phone) {
-              sendPrayerInfoToGuestMyselfPhone(phone);
+              sendPrayerInfoToGuestElsePhone(phone);
             }
           } else {
             if (email) {
