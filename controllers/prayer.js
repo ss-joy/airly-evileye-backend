@@ -15,7 +15,7 @@ sgMail.setApiKey(mailAPIKey);
 
 //guest myself, donot notify
 //login donot notify
-const sendPrayerInfoToGiftMyselfEmail = (email) => {
+const sendPrayerInfoToGiftMyselfEmail = (email, name) => {
   const msg = {
     // to: "tir120114@gmail.com",
     to: email,
@@ -28,7 +28,7 @@ const sendPrayerInfoToGiftMyselfEmail = (email) => {
       </div>
       <div style="border-bottom:1px solid #eee">
       <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
-        We hope you feel better. Be kind to each other and be kind to the Earth.
+        ${name}, We hope you feel better. Be kind to each other and be kind to the Earth.
       </a>
         
       <p style="font-size:0.9em;">Regards,<br />Evil Eye Remedy</p>
@@ -51,12 +51,12 @@ const sendPrayerInfoToGiftMyselfEmail = (email) => {
 };
 
 //guest donot notify
-const sendPrayerInfoToGiftElseEmail = (email) => {
+const sendPrayerInfoToGiftElseEmail = (email, giftName) => {
   const msg = {
     // to: "tir120114@gmail.com",
     to: email,
     from: mailSendFrom,
-    subject: `🧿 - The Evil Eye prayer has been said for anonymous - 🧿`,
+    subject: `🧿 - The Evil Eye prayer has been said for ${giftName} - 🧿`,
     html: `<div style="font-family: Helvetica,Arial,sans-serif;min-width:1000px;overflow:auto;line-height:2">
     <div style="margin:50px auto;width:70%;padding:20px 0">
       <div style="border-bottom:1px solid #eee">
@@ -64,7 +64,7 @@ const sendPrayerInfoToGiftElseEmail = (email) => {
       </div>
       <div style="border-bottom:1px solid #eee">
       <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
-        We hope you feel better. Be kind to each other and be kind to the Earth.
+        We hope ${giftName} feels better. Be kind to each other and be kind to the Earth.
       </a>
         
       <p style="font-size:0.9em;">Regards,<br />Evil Eye Remedy</p>
@@ -176,7 +176,7 @@ const sendPrayerInfoToEmailLoginNotNotify = (email, name, giftName) => {
       </div>
       <div style="border-bottom:1px solid #eee">
       <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
-        We hope ${giftName} feel better. Be kind to each other and be kind to the Earth.
+        We hope ${giftName} feels better. Be kind to each other and be kind to the Earth.
       </a>
         
       <p style="font-size:0.9em;">Regards,<br />Evil Eye Remedy</p>
@@ -200,8 +200,8 @@ const sendPrayerInfoToEmailLoginNotNotify = (email, name, giftName) => {
 
 //guest myself, donot notify,
 //login donot notify
-const sendPrayerInfoToGuestMyselfPhone = (phone) => {
-  const message = `🧿 - The Evil Eye prayer has been said for you - 🧿
+const sendPrayerInfoToGuestMyselfPhone = (phone, name) => {
+  const message = `🧿 - ${name}, The Evil Eye prayer has been said for you - 🧿
 We hope you feel better. Be kind to each other and be kind to the Earth.
 
 Web: evileyeremedy.com`;
@@ -211,9 +211,9 @@ Web: evileyeremedy.com`;
 };
 
 //guest donot notify,
-const sendPrayerInfoToGuestElsePhone = (phone) => {
-  const message = `🧿 - The Evil Eye prayer has been said for anonymous- 🧿
-We hope you feel better. Be kind to each other and be kind to the Earth.
+const sendPrayerInfoToGuestElsePhone = (phone, giftName) => {
+  const message = `🧿 - The Evil Eye prayer has been said for ${giftName}- 🧿
+We hope ${giftName} feels better. Be kind to each other and be kind to the Earth.
 
 Web: evileyeremedy.com`;
 
@@ -247,7 +247,7 @@ Web: evileyeremedy.com`;
 
 const sendPrayerInfoToPhoneLoginNotNotify = (phone, name, giftName) => {
   const message = `🧿 - ${name}, the Evil Eye prayer has been said for ${giftName} - 🧿
-We hope ${giftName} feel better. Be kind to each other and be kind to the Earth.
+We hope ${giftName} feels better. Be kind to each other and be kind to the Earth.
 
 Web: evileyeremedy.com`;
 
@@ -421,17 +421,17 @@ exports.verifyCheckoutSession = async (req, res) => {
       if (isGuest) {
         if (recipient === "myself") {
           if (email) {
-            sendPrayerInfoToGiftMyselfEmail(email);
+            sendPrayerInfoToGiftMyselfEmail(email, name);
           } else if (phone) {
-            sendPrayerInfoToGuestMyselfPhone(phone);
+            sendPrayerInfoToGuestMyselfPhone(phone, name);
           }
         } else {
           if (gift) {
             //don't send notification
             if (email) {
-              sendPrayerInfoToGiftElseEmail(email);
+              sendPrayerInfoToGiftElseEmail(email, giftName);
             } else if (phone) {
-              sendPrayerInfoToGuestElsePhone(phone);
+              sendPrayerInfoToGuestElsePhone(phone, giftName);
             }
           } else {
             if (email) {
