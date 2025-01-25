@@ -28,7 +28,7 @@ const sendPrayerInfoToGiftMyselfEmail = (email, name) => {
       </div>
       <div style="border-bottom:1px solid #eee">
       <a href="" style="font-size:1.4em;color: #090451;text-decoration:none;font-weight:600">
-        ${name}, We hope you feel better. Be kind to each other and be kind to the Earth.
+        ${name}, we hope you feel better. Be kind to each other and be kind to the Earth.
       </a>
         
       <p style="font-size:0.9em;">Regards,<br />Evil Eye Remedy</p>
