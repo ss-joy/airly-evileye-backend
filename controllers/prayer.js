@@ -201,8 +201,8 @@ const sendPrayerInfoToEmailLoginNotNotify = (email, name, giftName) => {
 //guest myself, donot notify,
 //login donot notify
 const sendPrayerInfoToGuestMyselfPhone = (phone, name) => {
-  const message = `🧿 - ${name}, The Evil Eye prayer has been said for you - 🧿
-We hope you feel better. Be kind to each other and be kind to the Earth.
+  const message = `🧿 - The Evil Eye prayer has been said for you - 🧿
+${name}, we hope you feel better. Be kind to each other and be kind to the Earth.
 
 Web: evileyeremedy.com`;
 
