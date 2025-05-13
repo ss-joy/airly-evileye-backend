@@ -34,6 +34,7 @@ const {
 const { changeEmail, verifyEmailOTP } = require("../controllers/emailChange");
 const { contact } = require("../controllers/contact");
 const { requireSignin } = require("../common-middleware");
+const { getYoutubeFeed } = require("../controllers/youtube-feed");
 const router = express.Router();
 
 router.post("/login", validateLoginRequest, isRequestValidated, login);
@@ -77,5 +78,7 @@ router.post("/validateCoupon", validateCoupon);
 router.post("/paymentCheckout", paymentCheckout);
 router.post("/verifyCheckoutSession", verifyCheckoutSession);
 router.post("/recitePrayer", recitePrayer);
+
+router.get("/youtube-feed", getYoutubeFeed);
 
 module.exports = router;
