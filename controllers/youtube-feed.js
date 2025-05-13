@@ -11,7 +11,7 @@ exports.getYoutubeFeed = async (req, res) => {
     const videos = feed.items.map((item, index) => {
       const videoId = item.link.split('v=')[1] || item.link.split('/').pop();
       const isShorts = item.title.toLowerCase().includes("short");
-      const label = isShorts ? "SHORTS" : "11.5k";
+      const label = isShorts ? "SHORTS" : "VIDEO";
 
       return {
         videoId,
