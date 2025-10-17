@@ -61,6 +61,12 @@ const {
   validateCategoryRequest,
   isRequestValidated: isBlogRequestValidated,
 } = require("../validators/blog");
+const {
+  uploadImage,
+  uploadMultipleImages,
+  deleteImage,
+} = require("../controllers/upload");
+const upload = require("../common-middleware/upload");
 const router = express.Router();
 
 router.post("/login", validateLoginRequest, isRequestValidated, login);
@@ -106,6 +112,19 @@ router.post("/verifyCheckoutSession", verifyCheckoutSession);
 router.post("/recitePrayer", recitePrayer);
 
 router.get("/youtube-feed", getYoutubeFeed);
+
+// ============================================
+// IMAGE UPLOAD ROUTES
+// ============================================
+
+// Public upload (for editor images)
+router.post("/upload/image", upload.single("image"), uploadImage);
+
+// Multiple images upload
+router.post("/upload/images", upload.array("images", 10), uploadMultipleImages);
+
+// Delete image (admin only)
+router.delete("/upload/image/:filename", requireSignin, adminMiddleware, deleteImage);
 
 // ============================================
 // CATEGORY ROUTES
