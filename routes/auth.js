@@ -33,8 +33,34 @@ const {
 } = require("../validators/auth");
 const { changeEmail, verifyEmailOTP } = require("../controllers/emailChange");
 const { contact } = require("../controllers/contact");
-const { requireSignin } = require("../common-middleware");
+const { requireSignin, adminMiddleware } = require("../common-middleware");
 const { getYoutubeFeed } = require("../controllers/youtube-feed");
+const {
+  createBlog,
+  getAllBlogs,
+  getBlogBySlug,
+  getBlogById,
+  updateBlog,
+  deleteBlog,
+  getBlogsByCategory,
+  togglePublish,
+  processScheduledPosts,
+  getScheduledPosts,
+  getPrivatePosts,
+} = require("../controllers/blog");
+const {
+  createCategory,
+  getAllCategories,
+  getCategoryBySlug,
+  getCategoryById,
+  updateCategory,
+  deleteCategory,
+} = require("../controllers/category");
+const {
+  validateBlogRequest,
+  validateCategoryRequest,
+  isRequestValidated: isBlogRequestValidated,
+} = require("../validators/blog");
 const router = express.Router();
 
 router.post("/login", validateLoginRequest, isRequestValidated, login);
@@ -80,5 +106,68 @@ router.post("/verifyCheckoutSession", verifyCheckoutSession);
 router.post("/recitePrayer", recitePrayer);
 
 router.get("/youtube-feed", getYoutubeFeed);
+
+// ============================================
+// CATEGORY ROUTES
+// ============================================
+
+// Public routes
+router.get("/categories", getAllCategories);
+router.get("/category/slug/:slug", getCategoryBySlug);
+
+// Admin only routes
+router.post(
+  "/category",
+  requireSignin,
+  adminMiddleware,
+  validateCategoryRequest,
+  isBlogRequestValidated,
+  createCategory
+);
+router.get("/category/:id", requireSignin, adminMiddleware, getCategoryById);
+router.put(
+  "/category/:id",
+  requireSignin,
+  adminMiddleware,
+  validateCategoryRequest,
+  isBlogRequestValidated,
+  updateCategory
+);
+router.delete("/category/:id", requireSignin, adminMiddleware, deleteCategory);
+
+// ============================================
+// BLOG ROUTES
+// ============================================
+
+// Public routes
+router.get("/blogs", getAllBlogs);
+router.get("/blog/slug/:slug", getBlogBySlug);
+router.get("/blogs/category/:slug", getBlogsByCategory);
+
+// Admin only routes
+router.post(
+  "/blog",
+  requireSignin,
+  adminMiddleware,
+  validateBlogRequest,
+  isBlogRequestValidated,
+  createBlog
+);
+router.get("/blog/:id", requireSignin, adminMiddleware, getBlogById);
+router.put(
+  "/blog/:id",
+  requireSignin,
+  adminMiddleware,
+  validateBlogRequest,
+  isBlogRequestValidated,
+  updateBlog
+);
+router.delete("/blog/:id", requireSignin, adminMiddleware, deleteBlog);
+router.patch("/blog/:id/publish", requireSignin, adminMiddleware, togglePublish);
+
+// Scheduling and Private routes (Admin only)
+router.get("/blogs/scheduled", requireSignin, adminMiddleware, getScheduledPosts);
+router.get("/blogs/private", requireSignin, adminMiddleware, getPrivatePosts);
+router.post("/blogs/process-scheduled", requireSignin, adminMiddleware, processScheduledPosts);
 
 module.exports = router;
