@@ -207,7 +207,7 @@ ${name}, we hope you feel better. Be kind to each other and be kind to the Earth
 Web: evileyeremedy.com`;
 
   sendMessage(phone, message);
-  console.log(message);
+  // console.log(message);
 };
 
 //guest donot notify,
