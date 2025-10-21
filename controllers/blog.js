@@ -1,6 +1,8 @@
 const Blog = require("../models/blog");
 const Category = require("../models/category");
 const ErrorResponse = require("../utils/errorResponse");
+const path = require("path");
+const fs = require("fs");
 
 // Helper function to generate slug
 const generateSlug = (text) => {
@@ -10,6 +12,85 @@ const generateSlug = (text) => {
     .replace(/[^\w\s-]/g, "")
     .replace(/[\s_-]+/g, "-")
     .replace(/^-+|-+$/g, "");
+};
+
+// Helper function to extract image URLs from HTML content
+const extractImageUrls = (htmlContent) => {
+  if (!htmlContent) return [];
+
+  const imageRegex = /<img[^>]+src="([^">]+)"/g;
+  const urls = [];
+  let match;
+
+  while ((match = imageRegex.exec(htmlContent)) !== null) {
+    urls.push(match[1]);
+  }
+
+  return urls;
+};
+
+// Helper function to extract filename from URL path
+const extractFilename = (url) => {
+  if (!url) return null;
+
+  // Extract filename from URLs like "/uploads/blogs/filename.jpg" or "http://localhost:5000/uploads/blogs/filename.jpg"
+  const match = url.match(/\/uploads\/blogs\/([^\/]+)$/);
+  return match ? match[1] : null;
+};
+
+// Helper function to delete image file from disk
+const deleteImageFile = (filename) => {
+  if (!filename) return false;
+
+  try {
+    const filePath = path.join(__dirname, "../uploads/blogs", filename);
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+      console.log(`Deleted image: ${filename}`);
+      return true;
+    }
+  } catch (error) {
+    console.error(`Error deleting image ${filename}:`, error.message);
+  }
+
+  return false;
+};
+
+// Helper function to clean up unused images from blog
+const cleanupBlogImages = (blog) => {
+  const imagesToDelete = [];
+
+  // Extract images from content
+  if (blog.content) {
+    const contentImages = extractImageUrls(blog.content);
+    contentImages.forEach(url => {
+      const filename = extractFilename(url);
+      if (filename) {
+        imagesToDelete.push(filename);
+      }
+    });
+  }
+
+  // Add featured image
+  if (blog.featuredImage) {
+    const featuredFilename = extractFilename(blog.featuredImage);
+    if (featuredFilename) {
+      imagesToDelete.push(featuredFilename);
+    }
+  }
+
+  // Add SEO og:image
+  if (blog.seo && blog.seo.ogImage) {
+    const ogFilename = extractFilename(blog.seo.ogImage);
+    if (ogFilename) {
+      imagesToDelete.push(ogFilename);
+    }
+  }
+
+  // Delete all images
+  imagesToDelete.forEach(filename => deleteImageFile(filename));
+
+  return imagesToDelete.length;
 };
 
 // Create a new blog post (Admin only)
@@ -254,6 +335,11 @@ exports.updateBlog = async (req, res) => {
       return res.status(404).json({ message: "Blog post not found" });
     }
 
+    // Track old images before update
+    const oldContentImages = extractImageUrls(blog.content || "");
+    const oldFeaturedImage = blog.featuredImage;
+    const oldOgImage = blog.seo?.ogImage;
+
     // Check if category exists if updating category
     if (category && category !== blog.category.toString()) {
       const categoryExists = await Category.findById(category);
@@ -338,6 +424,41 @@ exports.updateBlog = async (req, res) => {
 
     await blog.save();
 
+    // Clean up removed images
+    const newContentImages = extractImageUrls(blog.content || "");
+    const newFeaturedImage = blog.featuredImage;
+    const newOgImage = blog.seo?.ogImage;
+
+    const imagesToDelete = [];
+
+    // Check content images
+    oldContentImages.forEach(oldUrl => {
+      if (!newContentImages.includes(oldUrl)) {
+        const filename = extractFilename(oldUrl);
+        if (filename) imagesToDelete.push(filename);
+      }
+    });
+
+    // Check featured image
+    if (oldFeaturedImage && oldFeaturedImage !== newFeaturedImage) {
+      const filename = extractFilename(oldFeaturedImage);
+      if (filename) imagesToDelete.push(filename);
+    }
+
+    // Check OG image
+    if (oldOgImage && oldOgImage !== newOgImage) {
+      const filename = extractFilename(oldOgImage);
+      if (filename) imagesToDelete.push(filename);
+    }
+
+    // Delete removed images
+    let deletedCount = 0;
+    imagesToDelete.forEach(filename => {
+      if (deleteImageFile(filename)) {
+        deletedCount++;
+      }
+    });
+
     // Populate author and category details
     await blog.populate("author", "name email");
     await blog.populate("category", "name slug");
@@ -345,6 +466,7 @@ exports.updateBlog = async (req, res) => {
     res.status(200).json({
       message: "Blog post updated successfully",
       blog,
+      deletedImages: deletedCount > 0 ? deletedCount : undefined,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -362,10 +484,14 @@ exports.deleteBlog = async (req, res) => {
       return res.status(404).json({ message: "Blog post not found" });
     }
 
+    // Clean up all images associated with this blog
+    const deletedImagesCount = cleanupBlogImages(blog);
+
     await Blog.findByIdAndDelete(id);
 
     res.status(200).json({
       message: "Blog post deleted successfully",
+      deletedImages: deletedImagesCount,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
